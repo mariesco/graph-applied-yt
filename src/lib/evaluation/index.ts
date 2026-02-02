@@ -9,3 +9,14 @@ export {
 } from './judge';
 
 export type { JudgeResult, JudgeOptions } from './judge';
+
+export {
+  runEvaluation,
+  getEvaluationRunStatus,
+} from './runner';
+
+export type {
+  EvaluationRunnerOptions,
+  EvaluationProgress,
+  EvaluationRunResult,
+} from './runner';
