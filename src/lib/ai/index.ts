@@ -58,3 +58,15 @@ export {
 } from './streaming';
 
 export type { StreamingChatOptions, StreamingChatResult } from './streaming';
+
+export {
+  JUDGE_SYSTEM_PROMPT,
+  getJudgeUserPrompt,
+  validateScore,
+  validateJudgeResponse,
+  calculateTotalScore,
+  isAnswerCorrect,
+  CORRECT_THRESHOLD,
+} from './prompts/judge';
+
+export type { JudgeLLMResponse } from './prompts/judge';
