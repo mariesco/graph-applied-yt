@@ -1000,3 +1000,51 @@ Response: { success: true, data: { rows: Record[], rowCount: number, executionTi
 - NodeTooltip expects position prop with screen coordinates (not graph coordinates)
 - GraphCanvas's onNodeHover provides the node but not the mouse position
 - Parent component must track mouse position separately and pass to NodeTooltip
+## Story 4.4 - 2026-02-02
+
+### Completed
+- Created useKeyboardShortcuts hook in src/hooks/useKeyboardShortcuts.ts
+- Implemented key normalization for consistent matching (handles modifiers, Space, arrow keys)
+- Created useSimulationKeyboardShortcuts convenience hook with pre-configured shortcuts
+- Exported all types and functions from @/hooks
+
+### Default Simulation Shortcuts
+- Space: Play/Pause simulation (toggles based on status)
+- ArrowRight: Step forward one message
+- ArrowLeft: Step backward one message
+- R: Reset simulation
+- D: Skip to next day (optional)
+- F: Toggle fullscreen (optional)
+- T: Toggle dark mode (optional)
+
+### Hook API
+```typescript
+const { shortcuts, isEnabled, enable, disable, toggle, addShortcut, removeShortcut } = 
+  useKeyboardShortcuts({
+    enabled: true,
+    disableInInputs: true,
+    shortcuts: [...],
+    onShortcutTriggered: (key) => { ... },
+  });
+
+// Or use the specialized simulation hook:
+useSimulationKeyboardShortcuts({
+  status,
+  onPlay, onPause, onStepForward, onStepBackward, onReset,
+  onSkipDay, onToggleFullscreen, onToggleDarkMode,
+});
+```
+
+### Codebase Patterns
+- Hooks use useRef for mutable state that doesn't need re-renders (enabled, shortcuts list)
+- Key normalization converts both event and shortcut definition to consistent format
+- Modifier order is always: Ctrl+Alt+Shift+Meta+key
+- Single letters are lowercase, arrow keys keep capitalization
+- useEffect attaches/detaches window keydown listener
+
+### Gotchas
+- Must check if target is input element to avoid interference with typing
+- Space key is normalized from ' ' to 'Space' for clearer definition
+- Shortcuts disabled by default when completed status (user must reset first)
+- Handler can be sync or async (void | Promise<void>)
+

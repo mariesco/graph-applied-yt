@@ -27,7 +27,15 @@ export type {
   SimulationProgress,
 } from './useSimulation';
 
+export { useKeyboardShortcuts, useSimulationKeyboardShortcuts, getKeyDisplayName } from './useKeyboardShortcuts';
+export type {
+  KeyboardShortcut,
+  UseKeyboardShortcutsOptions,
+  SimulationControls,
+  UseKeyboardShortcutsReturn,
+  UseSimulationKeyboardShortcutsOptions,
+} from './useKeyboardShortcuts';
+
 // Future hooks will be exported here:
 // export { useEvaluation } from './useEvaluation';
 // export { useConfig } from './useConfig';
-// export { useKeyboardShortcuts } from './useKeyboardShortcuts';

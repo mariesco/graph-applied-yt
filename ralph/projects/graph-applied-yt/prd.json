@@ -650,8 +650,8 @@
       ],
       "acceptance": "Demo can be controlled via keyboard shortcuts",
       "priority": 6,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created useKeyboardShortcuts hook in src/hooks/useKeyboardShortcuts.ts with full keyboard event handling. Features: Space for play/pause, ArrowRight/ArrowLeft for step navigation, R for reset, D for skip day (optional), F for fullscreen (optional), T for dark mode toggle (optional). Includes useSimulationKeyboardShortcuts convenience hook with pre-configured simulation controls. Supports disabling in input elements, custom shortcuts, and callback notifications."
     },
     {
       "id": "5.6",
