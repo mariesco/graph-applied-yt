@@ -430,8 +430,8 @@
       ],
       "acceptance": "Can run evaluation and view results",
       "priority": 7,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created evaluation page at /evaluation with: run controls (dataset selection, model config, start button), status indicators (system health, running progress), EvaluationPanel integration with all tabs (Overview, Charts, Breakdown, Results), run history list with selection, and results drill-down page at /evaluation/results/[runId]. Created useEvaluation hook for state management."
     },
     {
       "id": "6.1",

@@ -36,6 +36,15 @@ export type {
   UseSimulationKeyboardShortcutsOptions,
 } from './useKeyboardShortcuts';
 
+export { useEvaluation } from './useEvaluation';
+export type {
+  UseEvaluationOptions,
+  UseEvaluationState,
+  UseEvaluationActions,
+  UseEvaluationReturn,
+  EvaluationConfig,
+  EvaluationRunSummary,
+} from './useEvaluation';
+
 // Future hooks will be exported here:
-// export { useEvaluation } from './useEvaluation';
 // export { useConfig } from './useConfig';

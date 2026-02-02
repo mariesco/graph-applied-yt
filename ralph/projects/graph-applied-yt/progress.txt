@@ -1232,3 +1232,47 @@ Response: File download (JSON or CSV)
 - HTMLAttributes<HTMLDivElement> has a 'results' property (number type), must use Omit<> to override
 - Don't spread button props onto a div element - define interface explicitly
 
+## Story 5.5 - 2026-02-02
+
+### Completed
+- Created useEvaluation hook in src/hooks/useEvaluation.ts
+- Created main evaluation page at src/app/evaluation/page.tsx
+- Created results drill-down page at src/app/evaluation/results/[runId]/page.tsx
+- Integrated EvaluationPanel component with run controls
+- Build and typecheck pass
+
+### Evaluation Page Features
+- Run controls: dataset selection, run name input, chat/eval model configuration
+- System status indicator (healthy/degraded/unhealthy)
+- Start evaluation button with loading state and progress indicator
+- Run history panel with clickable items to load past runs
+- Error display with dismiss option
+- Results dashboard using EvaluationPanel component
+
+### useEvaluation Hook API
+```typescript
+const {
+  // State
+  currentRun, noMemoryResults, withKGResults, graphStats,
+  runs, isRunning, isLoading, isFetchingRuns, error,
+  // Actions
+  startRun, fetchRun, fetchRuns, clearCurrentRun, clearError,
+} = useEvaluation({
+  fetchOnMount: true,
+  onRunCompleted: (run) => { ... },
+});
+```
+
+### Codebase Patterns
+- Evaluation page at /evaluation, results drill-down at /evaluation/results/[runId]
+- useEvaluation hook at @/hooks/useEvaluation.ts
+- Select component uses native HTML select - onChange gets event not value
+  Use: onChange={(e) => setValue(e.target.value)}
+- Next.js 15+ uses Promise<> for route params: use(params) to unwrap
+- Link from next/link used for navigation
+
+### Gotchas
+- Select component's onChange receives ChangeEvent, not string value
+- Run history displays truncated run ID when name is null
+- Questions data (Story 5.6) not yet implemented - runs work without questions
+
