@@ -1355,3 +1355,44 @@ const {
 - Navigation uses Next.js Link component for client-side routing
 - Health status refreshes automatically with setInterval in useEffect
 
+
+## Story 5.6 - 2026-02-02
+
+### Completed
+- Created src/data/questions/content-creator.ts with 40 questions for Martín (tech content creator)
+- Created src/data/questions/startup-founder.ts with 40 questions for Carolina (SaaS founder)
+- Created src/data/questions/student.ts with 40 questions for Tomás (CS student)
+- Created src/data/questions/index.ts with question registry and utility functions
+- Build and typecheck pass
+
+### Questions Distribution per Dataset (40 total)
+- Personal: 8 questions (basic user information)
+- Relationships: 10 questions (people and connections)
+- Projects: 8 questions (work and projects)
+- Technical: 6 questions (technology stack)
+- Preferences: 4 questions (likes and preferences)
+- Temporal: 4 questions (dates and deadlines)
+- Complex: 5 questions (requires inference across multiple facts)
+
+### Question Utility Functions Available
+- getQuestionsForDataset(datasetId) - Get all questions for a dataset
+- getQuestionById(datasetId, questionId) - Get specific question
+- getQuestionsByCategory(datasetId, category) - Filter by category
+- getQuestionsByDifficulty(datasetId, difficulty) - Filter by difficulty
+- getInferenceQuestions(datasetId) - Get questions requiring inference
+- getQuestionStats(datasetId) - Get statistics about questions
+- shuffleQuestions(questions) - Randomize question order
+- getRandomQuestions(datasetId, count) - Get random subset
+- getAllQuestions() - Get all questions across all datasets
+
+### Codebase Patterns
+- Questions module at @/data/questions
+- Each dataset has its own questions file (content-creator.ts, startup-founder.ts, student.ts)
+- Questions registry at index.ts maps dataset IDs to question arrays
+- Question IDs use format: {dataset-prefix}-{category}-{number} (e.g., cc-personal-1, sf-rel-3, st-tech-2)
+- Dataset prefixes: cc (content-creator), sf (startup-founder), st (student)
+
+### Gotchas
+- Questions for startup-founder and student datasets were created BEFORE the actual datasets exist (Story 7.3)
+- This allows the evaluation system to work once datasets are implemented
+- Complex questions (requiresInference: true) are designed to test agent's ability to connect multiple facts
