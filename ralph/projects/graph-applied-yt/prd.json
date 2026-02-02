@@ -755,8 +755,8 @@
       ],
       "acceptance": "App automatically pulls required Ollama models if not present",
       "priority": 7,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. ensureOllamaModel already existed in provider.ts. Created GET/POST/DELETE /api/ollama/models for listing, pulling with streaming progress, and deleting models. Created ModelPullProgress component with real-time download progress bar, success/error states, and cancel support. Created useOllamaModels hook for state management with auto-refresh. Integrated into settings page showing available models and pull interface. Added 'ollama' debug category."
     },
     {
       "id": "8.6",

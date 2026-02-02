@@ -1465,3 +1465,62 @@ const {
 - ts-node needs CommonJS module setting for scripts (not ESM like Next.js)
 - dotenv package required for loading .env files in scripts
 - ollama-ai-provider has peer dependency conflict - use --legacy-peer-deps
+
+## Story 8.5 - 2026-02-02
+
+### Completed
+- Created GET/POST/DELETE /api/ollama/models endpoint for Ollama model management
+- GET lists all available models with size, digest, and modified date
+- POST pulls a model with Server-Sent Events streaming progress
+- DELETE removes a model from Ollama
+- Created ModelPullProgress component in src/components/settings/
+- Created useOllamaModels hook in src/hooks/useOllamaModels.ts
+- Integrated model management into settings page
+- Added 'ollama' debug category to DebugCategory type
+- ensureOllamaModel already existed in provider.ts - reused
+
+### API Endpoints Created
+
+**GET /api/ollama/models**
+Response: { models: OllamaModel[], available: boolean }
+- Lists all Ollama models with details
+
+**POST /api/ollama/models**
+Request: { model: string }
+Response: Server-Sent Events stream with progress updates
+- Returns 200 JSON if model already available
+- Streams progress events: { status, completed, total, percent, model }
+- Final event: { status: 'complete', model }
+
+**DELETE /api/ollama/models**
+Request: { model: string }
+Response: { deleted: boolean, model: string }
+
+### Components Created
+
+**ModelPullProgress**: Model download UI
+- Input field for model name
+- Real-time progress bar during download
+- Success/error states with appropriate actions
+- Cancel button during download
+- Retry/reset options on failure
+
+**useOllamaModels Hook**
+- models: OllamaModel[] - list of available models
+- isAvailable: boolean - Ollama connection status
+- fetchModels() - refresh models list
+- isModelAvailable(name) - check if model exists
+- getModelSize(name) - get formatted model size
+- Auto-refresh support
+
+### Codebase Patterns
+- Ollama API routes at src/app/api/ollama/
+- Streaming progress uses Server-Sent Events pattern
+- Settings components at @/components/settings
+- Progress component only has default/success/warning/error variants (no 'info')
+- formatBytes helper for human-readable file sizes
+
+### Gotchas
+- Progress component variant prop must be one of: default, success, warning, error
+- Ollama pull endpoint streams newline-delimited JSON - parse each line separately
+- AbortController needed for cancel functionality in streaming requests

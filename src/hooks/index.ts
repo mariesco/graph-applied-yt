@@ -46,5 +46,13 @@ export type {
   EvaluationRunSummary,
 } from './useEvaluation';
 
+export { useOllamaModels } from './useOllamaModels';
+export type {
+  OllamaModel,
+  OllamaModelsState,
+  UseOllamaModelsOptions,
+  UseOllamaModelsReturn,
+} from './useOllamaModels';
+
 // Future hooks will be exported here:
 // export { useConfig } from './useConfig';

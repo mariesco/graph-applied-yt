@@ -3,7 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Button, Card, CardContent, Badge } from '@/components/ui';
-import { ConfigPanel } from '@/components/settings';
+import { ConfigPanel, ModelPullProgress } from '@/components/settings';
+import { useOllamaModels } from '@/hooks';
 import type { HealthStatus } from '@/lib/types';
 
 interface SystemHealth {
@@ -16,6 +17,16 @@ interface SystemHealth {
 export default function SettingsPage() {
   const [health, setHealth] = useState<SystemHealth | null>(null);
   const [isLoadingHealth, setIsLoadingHealth] = useState(true);
+
+  // Ollama models management
+  const {
+    models: ollamaModels,
+    isAvailable: isOllamaAvailable,
+    fetchModels: refreshOllamaModels,
+  } = useOllamaModels({
+    fetchOnMount: true,
+    autoRefreshInterval: 30000,
+  });
 
   // Fetch system health on mount
   useEffect(() => {
@@ -170,6 +181,46 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
+            {/* Model Pull Card - Only show when Ollama is available */}
+            {isOllamaAvailable && (
+              <ModelPullProgress
+                onPullComplete={(model) => {
+                  console.log(`Model ${model} pulled successfully`);
+                  refreshOllamaModels();
+                }}
+                onPullError={(model, error) => {
+                  console.error(`Failed to pull ${model}:`, error);
+                }}
+              />
+            )}
+
+            {/* Available Models Card */}
+            {isOllamaAvailable && ollamaModels.length > 0 && (
+              <Card>
+                <CardContent className="p-4">
+                  <h3 className="font-medium text-gray-900 mb-3">
+                    Available Models ({ollamaModels.length})
+                  </h3>
+                  <div className="space-y-2 max-h-48 overflow-y-auto">
+                    {ollamaModels.map((model) => (
+                      <div
+                        key={model.name}
+                        className="flex items-center justify-between text-sm py-1 px-2 rounded bg-gray-50"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="w-2 h-2 rounded-full bg-green-500" />
+                          <code className="text-xs">{model.name}</code>
+                        </div>
+                        <span className="text-xs text-gray-500">
+                          {formatBytes(model.size)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Help Card */}
             <Card>
               <CardContent className="p-4">
@@ -197,4 +248,12 @@ export default function SettingsPage() {
       </main>
     </div>
   );
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
 }

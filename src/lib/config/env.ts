@@ -339,7 +339,7 @@ export function getAppConfig(): AppConfig {
 
 // ============ Debug Logging ============
 
-export type DebugCategory = 'extraction' | 'graph' | 'general' | 'chat' | 'session' | 'dataset' | 'evaluation' | 'validation';
+export type DebugCategory = 'extraction' | 'graph' | 'general' | 'chat' | 'session' | 'dataset' | 'evaluation' | 'validation' | 'ollama';
 
 /**
  * Logs a debug message if debug mode is enabled.

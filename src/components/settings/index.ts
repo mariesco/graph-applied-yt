@@ -12,3 +12,6 @@ export type { OllamaStatusProps } from './OllamaStatus';
 
 export { ConfigPanel } from './ConfigPanel';
 export type { ConfigPanelProps, ConfigUpdate } from './ConfigPanel';
+
+export { ModelPullProgress } from './ModelPullProgress';
+export type { ModelPullProgressProps } from './ModelPullProgress';
