@@ -20,6 +20,7 @@
     "export": "npx ts-node --project tsconfig.scripts.json scripts/export-results.ts",
     "test:ollama": "npx ts-node --project tsconfig.scripts.json scripts/test-ollama.ts",
     "validate": "npm run test:ollama",
+    "validate:all": "npx ts-node --project tsconfig.scripts.json scripts/validate-all-features.ts",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed"
