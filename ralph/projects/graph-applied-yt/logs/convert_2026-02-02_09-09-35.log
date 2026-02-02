@@ -1,0 +1,28 @@
+## Summary
+
+Created **40 user stories** in `prd.json` and **technical specifications** in `requirements.md`.
+
+### User Stories Breakdown
+
+| Category | Count | Priority Range |
+|----------|-------|----------------|
+| Technical | 11 | 1-10 |
+| Functional | 16 | 3-8 |
+| UI | 13 | 3-9 |
+
+### Implementation Order (by priority)
+
+1. **P1-2**: Project setup, Docker, types, database, graph client, AI provider factory
+2. **P3-4**: Chat APIs, extraction, graph APIs, base UI components, hooks
+3. **P5**: Demo page with simulation controls
+4. **P6-7**: Evaluation system and dashboard
+5. **P8-9**: Polish (animations, dark mode, additional datasets)
+6. **P10**: Testing and documentation
+
+### Technical Specs Highlights
+
+- Next.js 14 with App Router
+- PostgreSQL + Apache AGE for graph storage
+- Vercel AI SDK with 5 provider support
+- 10 API endpoint groups
+- 5 pages with split-view demo as main feature

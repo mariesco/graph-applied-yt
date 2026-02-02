@@ -1,0 +1,777 @@
+{
+  "branchName": "ralph/graph-applied-yt",
+  "userStories": [
+    {
+      "id": "1.1",
+      "category": "technical",
+      "story": "Set up Next.js project with TypeScript, Tailwind CSS, and project structure",
+      "steps": [
+        "Initialize Next.js with TypeScript and App Router",
+        "Configure Tailwind CSS",
+        "Create folder structure per PRD specification",
+        "Set up ESLint and Prettier"
+      ],
+      "acceptance": "Project builds successfully with npm run dev",
+      "priority": 1,
+      "passes": true,
+      "notes": "Completed 2026-02-02. Next.js 16.1.6 with App Router, Tailwind CSS, ESLint + Prettier configured."
+    },
+    {
+      "id": "1.2",
+      "category": "technical",
+      "story": "Configure Docker Compose for PostgreSQL with Apache AGE",
+      "steps": [
+        "Create docker-compose.yml with postgres service",
+        "Create custom Dockerfile for PostgreSQL + AGE",
+        "Create init SQL script for AGE extension",
+        "Add Ollama service to docker-compose"
+      ],
+      "acceptance": "docker compose up creates running PostgreSQL with AGE extension loaded",
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "1.3",
+      "category": "technical",
+      "story": "Create TypeScript types for all domain entities",
+      "steps": [
+        "Create src/lib/types/index.ts",
+        "Define AI provider types",
+        "Define message, session, and graph types",
+        "Define evaluation types"
+      ],
+      "acceptance": "All types compile without errors and match PRD Data Model",
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "1.4",
+      "category": "technical",
+      "story": "Set up environment variables and configuration",
+      "steps": [
+        "Create .env.example with all variables from PRD",
+        "Create config helper functions",
+        "Add validation for required env vars"
+      ],
+      "acceptance": "App reads config from env vars and fails gracefully if missing",
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "1.5",
+      "category": "technical",
+      "story": "Create database client and schema with Drizzle ORM",
+      "steps": [
+        "Install Drizzle ORM and postgres driver",
+        "Create schema matching PRD SQL tables",
+        "Set up migrations",
+        "Create database client singleton"
+      ],
+      "acceptance": "Migrations run successfully and tables are created",
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "1.6",
+      "category": "technical",
+      "story": "Create Apache AGE graph client and operations",
+      "steps": [
+        "Create graph client with AGE connection",
+        "Implement createNode, createRelation functions",
+        "Implement getFullGraph, getContext queries",
+        "Implement resetGraph function"
+      ],
+      "acceptance": "Can create nodes/relations and query graph via Cypher",
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "1.7",
+      "category": "technical",
+      "story": "Implement AI provider factory with multi-provider support",
+      "steps": [
+        "Install @ai-sdk packages for all providers",
+        "Create createAIModel factory function",
+        "Create getChatConfig, getExtractionConfig, getEvalConfig",
+        "Implement checkOllamaHealth helper"
+      ],
+      "acceptance": "Factory returns working model for Ollama and cloud providers",
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "2.1",
+      "category": "functional",
+      "story": "Create no-memory chat API endpoint",
+      "steps": [
+        "Create /api/chat/no-memory/route.ts",
+        "Implement basic chat without history context",
+        "Track tokens and latency",
+        "Store messages in database"
+      ],
+      "acceptance": "Endpoint returns LLM response without prior context",
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "2.2",
+      "category": "functional",
+      "story": "Create with-KG chat API endpoint",
+      "steps": [
+        "Create /api/chat/with-kg/route.ts",
+        "Fetch context from knowledge graph",
+        "Include context in system prompt",
+        "Store messages and track metrics"
+      ],
+      "acceptance": "Endpoint returns LLM response enriched with graph context",
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "2.3",
+      "category": "functional",
+      "story": "Implement entity extraction from messages",
+      "steps": [
+        "Create extraction prompt template",
+        "Create /api/graph/extract/route.ts",
+        "Parse LLM response to entities/relations",
+        "Insert extracted data into graph"
+      ],
+      "acceptance": "Message 'I work at Acme Corp' creates Person and Company nodes with WORKS_AT relation",
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "2.4",
+      "category": "functional",
+      "story": "Create graph query and context APIs",
+      "steps": [
+        "Create /api/graph/route.ts for full graph",
+        "Create /api/graph/context/route.ts for prompt context",
+        "Create /api/graph/stats/route.ts",
+        "Create /api/graph/reset/route.ts"
+      ],
+      "acceptance": "All graph endpoints return correct data shapes",
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "2.5",
+      "category": "functional",
+      "story": "Create session management APIs",
+      "steps": [
+        "Create /api/session/route.ts for create",
+        "Create /api/session/[id]/route.ts for get",
+        "Create /api/session/[id]/messages/route.ts",
+        "Handle session cleanup"
+      ],
+      "acceptance": "Can create, retrieve, and list sessions with messages",
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "2.6",
+      "category": "functional",
+      "story": "Create dataset loader and APIs",
+      "steps": [
+        "Create content-creator.ts dataset",
+        "Create /api/dataset/route.ts for listing",
+        "Create /api/dataset/[id]/route.ts",
+        "Create /api/dataset/reset/route.ts"
+      ],
+      "acceptance": "Can load and iterate through dataset conversations",
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "2.7",
+      "category": "functional",
+      "story": "Create health check and config APIs",
+      "steps": [
+        "Create /api/health/route.ts",
+        "Check database, graph, and Ollama status",
+        "Create /api/config/route.ts for get/put"
+      ],
+      "acceptance": "Health endpoint returns status of all dependencies",
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "3.1",
+      "category": "ui",
+      "story": "Create base UI components",
+      "steps": [
+        "Create Button, Card, Badge components",
+        "Create Select, Slider, Progress components",
+        "Create Tooltip, Dialog, Tabs components",
+        "Apply consistent styling with Tailwind"
+      ],
+      "acceptance": "All base components render correctly and are reusable",
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "3.2",
+      "category": "ui",
+      "story": "Create ChatWindow component with message display",
+      "steps": [
+        "Create ChatWindow container",
+        "Create MessageList and Message components",
+        "Create ChatHeader with agent type indicator",
+        "Create TokenCounter display"
+      ],
+      "acceptance": "ChatWindow displays messages with proper styling per role",
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "3.3",
+      "category": "ui",
+      "story": "Create SplitView layout for demo page",
+      "steps": [
+        "Create SplitView component with 3 columns",
+        "Left: no-memory chat, Center: with-KG chat, Right: graph",
+        "Make columns resizable",
+        "Handle responsive layout"
+      ],
+      "acceptance": "Split view shows both chats and graph side by side",
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "3.4",
+      "category": "ui",
+      "story": "Create GraphVisualization component with D3/React-Force-Graph",
+      "steps": [
+        "Set up react-force-graph or D3 visualization",
+        "Render nodes with type-based colors",
+        "Render relations as labeled edges",
+        "Add zoom and pan controls"
+      ],
+      "acceptance": "Graph renders nodes and edges with animations",
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "3.5",
+      "category": "ui",
+      "story": "Create SimulationControls component",
+      "steps": [
+        "Create play/pause/step buttons",
+        "Create reset and skip day buttons",
+        "Create progress bar with day indicator",
+        "Create speed control slider"
+      ],
+      "acceptance": "Controls work to navigate through simulation",
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "3.6",
+      "category": "ui",
+      "story": "Create DatasetSelector component",
+      "steps": [
+        "Create dropdown with available datasets",
+        "Show dataset description and stats",
+        "Handle dataset loading",
+        "Reset state on dataset change"
+      ],
+      "acceptance": "Can select dataset and demo loads its conversations",
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "3.7",
+      "category": "ui",
+      "story": "Build main demo page /demo",
+      "steps": [
+        "Create demo/page.tsx layout",
+        "Integrate SplitView with chat windows",
+        "Connect SimulationControls to state",
+        "Wire up all hooks and APIs"
+      ],
+      "acceptance": "Demo page loads and simulation can be played",
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "4.1",
+      "category": "functional",
+      "story": "Create useChat hook for chat state management",
+      "steps": [
+        "Create hook with messages state",
+        "Implement sendMessage function",
+        "Handle loading and error states",
+        "Track token usage"
+      ],
+      "acceptance": "Hook manages chat state and API calls",
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "4.2",
+      "category": "functional",
+      "story": "Create useGraph hook for graph data",
+      "steps": [
+        "Create hook with graph state",
+        "Implement fetchGraph and refreshGraph",
+        "Implement resetGraph",
+        "Track graph stats"
+      ],
+      "acceptance": "Hook syncs graph data with backend",
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "4.3",
+      "category": "functional",
+      "story": "Create useSimulation hook for demo orchestration",
+      "steps": [
+        "Create simulation state machine",
+        "Implement play, pause, step, reset",
+        "Handle message timing and day transitions",
+        "Coordinate both chat agents"
+      ],
+      "acceptance": "Simulation advances through dataset messages correctly",
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "5.1",
+      "category": "functional",
+      "story": "Create LLM-as-Judge evaluation system",
+      "steps": [
+        "Create judge prompt template",
+        "Create /api/evaluation/question/route.ts",
+        "Parse scores from judge response",
+        "Store results in database"
+      ],
+      "acceptance": "Judge evaluates answers and returns scores 0-10",
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "5.2",
+      "category": "functional",
+      "story": "Create evaluation runner",
+      "steps": [
+        "Create /api/evaluation/run/route.ts",
+        "Load questions for dataset",
+        "Run questions against both agents",
+        "Calculate aggregate metrics"
+      ],
+      "acceptance": "Runner completes evaluation and stores results",
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "5.3",
+      "category": "functional",
+      "story": "Create evaluation results APIs",
+      "steps": [
+        "Create /api/evaluation/results/route.ts",
+        "Create /api/evaluation/export/route.ts for CSV/JSON",
+        "Add category and difficulty breakdowns"
+      ],
+      "acceptance": "Can retrieve and export evaluation results",
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "5.4",
+      "category": "ui",
+      "story": "Create EvaluationPanel and metrics dashboard",
+      "steps": [
+        "Create MetricsComparison component",
+        "Create ComparisonChart with bar/radar charts",
+        "Create CategoryBreakdown table",
+        "Create ExportButton"
+      ],
+      "acceptance": "Dashboard shows side-by-side metrics comparison",
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "5.5",
+      "category": "ui",
+      "story": "Build evaluation page /evaluation",
+      "steps": [
+        "Create evaluation/page.tsx",
+        "Add run controls and status",
+        "Integrate metrics dashboard",
+        "Add results drill-down"
+      ],
+      "acceptance": "Can run evaluation and view results",
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "6.1",
+      "category": "ui",
+      "story": "Create settings page with provider configuration",
+      "steps": [
+        "Create settings/page.tsx",
+        "Create ProviderSelector and ModelSelector",
+        "Create OllamaStatus indicator",
+        "Save config to backend"
+      ],
+      "acceptance": "Can change AI provider and model at runtime",
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "6.2",
+      "category": "ui",
+      "story": "Create landing page with project overview",
+      "steps": [
+        "Create page.tsx with project description",
+        "Add navigation to demo, evaluation, settings",
+        "Show current system status"
+      ],
+      "acceptance": "Landing page provides clear entry points",
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "6.3",
+      "category": "ui",
+      "story": "Create full-screen graph page /graph",
+      "steps": [
+        "Create graph/page.tsx",
+        "Use GraphVisualization full width",
+        "Add NodeDetails panel",
+        "Add GraphLegend and controls"
+      ],
+      "acceptance": "Graph page shows full interactive visualization",
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "7.1",
+      "category": "functional",
+      "story": "Add node highlight animations when graph updates",
+      "steps": [
+        "Animate new nodes appearing",
+        "Animate new edges connecting",
+        "Pulse effect on updated nodes"
+      ],
+      "acceptance": "Graph updates are visually smooth at 60fps",
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "7.2",
+      "category": "ui",
+      "story": "Implement dark mode toggle",
+      "steps": [
+        "Add dark mode Tailwind config",
+        "Create theme toggle component",
+        "Persist theme preference",
+        "Update all components for dark mode"
+      ],
+      "acceptance": "App switches between light and dark themes",
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "7.3",
+      "category": "technical",
+      "story": "Create additional datasets (startup-founder, student)",
+      "steps": [
+        "Create startup-founder.ts dataset",
+        "Create student.ts dataset",
+        "Create corresponding evaluation questions"
+      ],
+      "acceptance": "Three complete datasets available for demo",
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "8.1",
+      "category": "technical",
+      "story": "Write unit tests for metrics and prompts",
+      "steps": [
+        "Test metrics calculation functions",
+        "Test prompt generation",
+        "Set up Jest or Vitest"
+      ],
+      "acceptance": "Unit tests pass with >80% coverage on core logic",
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "8.2",
+      "category": "technical",
+      "story": "Write integration tests for Ollama and graph operations",
+      "steps": [
+        "Test Ollama connection and chat",
+        "Test graph CRUD operations",
+        "Test entity extraction pipeline"
+      ],
+      "acceptance": "Integration tests pass against local services",
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "8.3",
+      "category": "technical",
+      "story": "Write E2E tests for demo flow",
+      "steps": [
+        "Set up Playwright",
+        "Test demo page simulation",
+        "Test evaluation page run",
+        "Test graph visualization"
+      ],
+      "acceptance": "E2E tests pass simulating full user journey",
+      "priority": 10,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "8.4",
+      "category": "technical",
+      "story": "Create validation script and documentation",
+      "steps": [
+        "Create scripts/validate-all-features.ts",
+        "Create README with setup instructions",
+        "Document all API endpoints",
+        "Add usage examples"
+      ],
+      "acceptance": "Validation script passes and docs are complete",
+      "priority": 10,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "2.8",
+      "category": "functional",
+      "story": "Implement streaming responses for chat endpoints",
+      "steps": [
+        "Enable streaming in AI provider configuration",
+        "Update /api/chat/no-memory to support streaming",
+        "Update /api/chat/with-kg to support streaming",
+        "Create streaming helpers in src/lib/ai/streaming.ts"
+      ],
+      "acceptance": "Chat responses stream token by token in the UI",
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "2.9",
+      "category": "functional",
+      "story": "Create Cypher query API endpoint",
+      "steps": [
+        "Create /api/graph/query/route.ts",
+        "Accept arbitrary Cypher queries",
+        "Sanitize inputs to prevent injection",
+        "Return formatted results"
+      ],
+      "acceptance": "Can execute custom Cypher queries via API",
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "3.8",
+      "category": "ui",
+      "story": "Create TypingIndicator and chat UX enhancements",
+      "steps": [
+        "Create TypingIndicator component with animation",
+        "Show indicator while waiting for LLM response",
+        "Add smooth scroll to bottom on new messages",
+        "Handle streaming text display"
+      ],
+      "acceptance": "Chat shows typing indicator and streams responses smoothly",
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "3.9",
+      "category": "ui",
+      "story": "Create GraphLegend and NodeTooltip components",
+      "steps": [
+        "Create GraphLegend showing node type colors",
+        "Create NodeTooltip showing node details on hover",
+        "Add legend toggle visibility",
+        "Style tooltips with Tailwind"
+      ],
+      "acceptance": "Graph shows legend and tooltips provide node information",
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "4.4",
+      "category": "functional",
+      "story": "Create useKeyboardShortcuts hook",
+      "steps": [
+        "Create hook for keyboard navigation",
+        "Implement space for play/pause",
+        "Implement arrow keys for step navigation",
+        "Implement R for reset"
+      ],
+      "acceptance": "Demo can be controlled via keyboard shortcuts",
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "5.6",
+      "category": "functional",
+      "story": "Create evaluation questions for all datasets",
+      "steps": [
+        "Create src/data/questions/content-creator.ts with 40 questions",
+        "Create src/data/questions/startup-founder.ts with 40 questions",
+        "Create src/data/questions/student.ts with 40 questions",
+        "Categorize by personal, relationships, projects, technical, preferences, temporal, complex"
+      ],
+      "acceptance": "Each dataset has 40 evaluation questions across all categories",
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "6.4",
+      "category": "functional",
+      "story": "Implement Ollama validation mode",
+      "steps": [
+        "Create VALIDATION_MODE environment variable handling",
+        "Force all AI operations through Ollama when enabled",
+        "Add extra logging in validation mode",
+        "Create scripts/test-ollama.ts validation script"
+      ],
+      "acceptance": "Validation mode runs all features with Ollama local models",
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "7.4",
+      "category": "ui",
+      "story": "Implement graph filters by node type",
+      "steps": [
+        "Create GraphFilters component",
+        "Add checkboxes for each node type",
+        "Filter visualization based on selection",
+        "Persist filter state"
+      ],
+      "acceptance": "Can filter graph nodes by type (Person, Project, etc.)",
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "7.5",
+      "category": "ui",
+      "story": "Implement conversation history view",
+      "steps": [
+        "Create ConversationHistory component",
+        "List past sessions with timestamps",
+        "Allow viewing past session messages",
+        "Option to resume from history"
+      ],
+      "acceptance": "Can view and navigate past conversations",
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "7.6",
+      "category": "functional",
+      "story": "Implement custom dataset upload",
+      "steps": [
+        "Create /api/dataset/upload/route.ts",
+        "Validate uploaded JSON format",
+        "Parse and store custom datasets",
+        "Add upload UI in DatasetSelector"
+      ],
+      "acceptance": "Can upload custom datasets in JSON format",
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "7.7",
+      "category": "ui",
+      "story": "Implement recording mode for video capture",
+      "steps": [
+        "Create RecordingMode toggle",
+        "Hide UI elements not needed in recording",
+        "Optimize animations for screen capture",
+        "Add larger fonts and higher contrast option"
+      ],
+      "acceptance": "Recording mode provides clean visuals for video capture",
+      "priority": 9,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "8.5",
+      "category": "technical",
+      "story": "Create ensureOllamaModel helper and model management",
+      "steps": [
+        "Implement ensureOllamaModel function to pull models if missing",
+        "Add model availability check on startup",
+        "Show model download progress in UI",
+        "Handle model pull failures gracefully"
+      ],
+      "acceptance": "App automatically pulls required Ollama models if not present",
+      "priority": 7,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "8.6",
+      "category": "technical",
+      "story": "Create utility scripts for data management",
+      "steps": [
+        "Create scripts/setup-db.ts for database initialization",
+        "Create scripts/seed-dataset.ts for loading initial data",
+        "Create scripts/export-results.ts for exporting evaluations",
+        "Create scripts/run-evaluation.ts CLI for headless evaluation"
+      ],
+      "acceptance": "All utility scripts run successfully from command line",
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}

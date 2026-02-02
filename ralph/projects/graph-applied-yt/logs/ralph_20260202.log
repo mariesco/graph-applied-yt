@@ -1,0 +1,13 @@
+[2026-02-02 09:15:03] [SUCCESS] 🚀 Ralph starting for project: graph-applied-yt
+[2026-02-02 09:15:03] [INFO] Max calls/hour: 100 | Timeout: 20m
+[2026-02-02 09:15:03] [INFO] Max iterations: unlimited
+[2026-02-02 09:15:03] [INFO] Complete token: <promise>COMPLETE</promise>
+[2026-02-02 09:15:03] [WARN] Not in a git repository or detached HEAD
+[2026-02-02 09:15:03] [WARN] Not in a git repository or detached HEAD
+[2026-02-02 09:15:03] [INFO] Stories: 0/52 complete
+[2026-02-02 09:15:03] [INFO] Rate limit counter reset for new hour
+[2026-02-02 09:15:03] [LOOP] 🔁  Loop #1
+[2026-02-02 09:15:03] [INFO] Incomplete stories: 52
+[2026-02-02 09:15:03] [INFO] API call 1/100 this hour
+[2026-02-02 09:15:03] [LOOP] Executing Claude Code (Loop #1)
+[2026-02-02 09:15:03] [INFO] ⏳ Starting Claude (timeout: 20m)...
