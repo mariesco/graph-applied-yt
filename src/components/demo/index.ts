@@ -8,3 +8,9 @@ export { DayIndicator, type DayIndicatorProps } from './DayIndicator';
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export { SpeedControl, type SpeedControlProps } from './SpeedControl';
 export { DatasetSelector, type DatasetSelectorProps } from './DatasetSelector';
+export {
+  ConversationHistory,
+  SessionViewer,
+  type ConversationHistoryProps,
+  type SessionViewerProps,
+} from './ConversationHistory';

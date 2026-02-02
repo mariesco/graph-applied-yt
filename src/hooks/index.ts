@@ -61,5 +61,13 @@ export type {
   ThemeProviderProps,
 } from './useTheme';
 
+export { useConversationHistory } from './useConversationHistory';
+export type {
+  UseConversationHistoryOptions,
+  UseConversationHistoryState,
+  UseConversationHistoryActions,
+  UseConversationHistoryReturn,
+} from './useConversationHistory';
+
 // Future hooks will be exported here:
 // export { useConfig } from './useConfig';
