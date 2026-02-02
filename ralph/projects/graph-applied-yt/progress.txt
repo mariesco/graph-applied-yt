@@ -815,3 +815,51 @@ const {
 - resetGraph requires confirm: true in the API call
 - Partial reset filters local state immediately, then refetches stats
 - Selected node is cleared if its type was reset
+
+## Story 4.3 - 2026-02-02
+
+### Completed
+- Created useSimulation hook in src/hooks/useSimulation.ts
+- Exported from hooks index file with type exports
+- Build and typecheck pass
+
+### Hook Features
+- **Simulation State Machine**: status (idle/playing/paused/completed)
+- **Playback Control**: play, pause, stepForward, stepBackward, reset, skipDay, skipTo
+- **Speed Control**: setSpeed with interval recalculation
+- **Progress Tracking**: SimulationProgress with current/total counts and percentage
+- **Session Management**: Creates and manages sessions for both agents
+- **Message Processing**: Coordinates sending messages to both agents in parallel
+- **Entity Extraction**: Automatic entity extraction from user messages
+- **Callbacks**: onMessageStart, onMessageComplete, onDayChange, onSimulationComplete
+
+### useSimulation API
+```typescript
+const {
+  // State
+  status, currentDay, currentMessageIndex, speed, isProcessing,
+  noMemorySession, withKGSession, error, progress, dataset,
+  // Actions
+  play, pause, stepForward, stepBackward, reset, skipDay, skipTo,
+  setSpeed, loadDataset, clearError, getCurrentMessage, getCurrentDayMessages,
+} = useSimulation({
+  dataset: myDataset,
+  initialSpeed: 1,
+  modelProvider: 'ollama',
+  modelName: 'llama3.2:8b',
+  autoExtractEntities: true,
+  onMessageComplete: (noMemory, withKG, position) => { ... },
+});
+```
+
+### Codebase Patterns
+- Use processingRef to prevent concurrent message processing
+- Separate interval management from state updates for cleaner code
+- Session messages are updated optimistically with user messages
+- Constants defined outside hook: DEFAULT_SPEED, MIN_INTERVAL_MS, BASE_INTERVAL_MS
+- MessagePosition type for callback position tracking
+
+### Gotchas
+- Must wait for processCurrentMessage before advanceToNextMessage
+- Speed changes require restarting the interval with new timing
+- Sessions are initialized when dataset changes via useEffect

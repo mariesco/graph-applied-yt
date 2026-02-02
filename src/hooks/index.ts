@@ -17,8 +17,17 @@ export type {
   UseGraphReturn,
 } from './useGraph';
 
+export { useSimulation } from './useSimulation';
+export type {
+  UseSimulationOptions,
+  UseSimulationState,
+  UseSimulationActions,
+  UseSimulationReturn,
+  MessagePosition,
+  SimulationProgress,
+} from './useSimulation';
+
 // Future hooks will be exported here:
-// export { useSimulation } from './useSimulation';
 // export { useEvaluation } from './useEvaluation';
 // export { useConfig } from './useConfig';
 // export { useKeyboardShortcuts } from './useKeyboardShortcuts';

@@ -356,8 +356,8 @@
       ],
       "acceptance": "Simulation advances through dataset messages correctly",
       "priority": 5,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created useSimulation hook in src/hooks/useSimulation.ts. Features: simulation state machine (idle/playing/paused/completed), play/pause/stepForward/stepBackward/reset/skipDay/skipTo controls, message timing with speed control, day transitions with callbacks, coordination of both chat agents (no_memory and with_kg), automatic entity extraction, progress tracking, session management, error handling. Exported from @/hooks. Build and typecheck pass."
     },
     {
       "id": "5.1",
