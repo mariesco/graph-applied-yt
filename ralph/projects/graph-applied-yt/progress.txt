@@ -258,3 +258,36 @@ Response: { success: true, data: { message: Message, tokensUsed: number, latency
 - Export Zod inferred types with `export type` to avoid unused-vars warnings
 - Graph context is fetched fresh for each request (not cached)
 
+## Story 2.3 - 2026-02-02
+
+### Completed
+- Created extraction prompt template (src/lib/ai/prompts/extraction.ts)
+- Created extraction function (src/lib/ai/extraction.ts) with LLM-based entity extraction
+- Created POST /api/graph/extract endpoint for extracting entities from text
+- Implemented JSON parsing with markdown code block cleanup
+- Integrated with graph operations for node/relation upserts
+
+### Extraction Functions Available
+- extractEntities() - Extract entities without inserting into graph
+- extractAndInsertEntities() - Extract and insert into Knowledge Graph
+- batchExtractAndInsert() - Process multiple messages
+- parseExtractionResponse() - Parse LLM response with validation
+- generateEntityId() - Generate safe entity IDs from names
+
+### API Endpoint: POST /api/graph/extract
+Request: { text: string, insertIntoGraph?: boolean }
+Response: { success: true, data: { extraction: ExtractionResult, graphUpdated: boolean, newNodes: number, newRelations: number } }
+
+### Codebase Patterns
+- Prompts directory at src/lib/ai/prompts/ for prompt templates
+- Low temperature (0.1) for consistent extraction results
+- LLM responses may contain markdown code blocks - need cleanup before parsing
+- Use upsertNode/upsertRelation for idempotent graph updates
+- Validate entity/relation types against allowed values before insertion
+
+### Gotchas
+- LLM may return JSON wrapped in markdown code blocks (```json ... ```)
+- Entity IDs should be lowercase with underscores for consistency
+- User is always represented as id "user" with type "Person"
+- Relations require both source and target entities to exist
+

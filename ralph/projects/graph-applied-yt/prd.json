@@ -147,8 +147,8 @@
       ],
       "acceptance": "Message 'I work at Acme Corp' creates Person and Company nodes with WORKS_AT relation",
       "priority": 3,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created extraction prompt template in src/lib/ai/prompts/extraction.ts with entity types and relationship types. Created extraction.ts with extractEntities, extractAndInsertEntities, batchExtractAndInsert, parseExtractionResponse functions. Created POST /api/graph/extract endpoint with Zod validation. Handles JSON parsing with markdown cleanup. Uses upsertNode/upsertRelation for idempotent graph updates."
     },
     {
       "id": "2.4",

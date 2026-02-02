@@ -26,3 +26,24 @@ export {
 } from './chat';
 
 export type { ChatCompletionResult } from './chat';
+
+export {
+  extractEntities,
+  extractAndInsertEntities,
+  batchExtractAndInsert,
+  parseExtractionResponse,
+} from './extraction';
+
+export type { ExtractionInsertResult } from './extraction';
+
+export {
+  EXTRACTION_SYSTEM_PROMPT,
+  getExtractionUserPrompt,
+  VALID_NODE_TYPES,
+  VALID_RELATION_TYPES,
+  validateNodeType,
+  validateRelationType,
+  generateEntityId,
+} from './prompts/extraction';
+
+export type { ExtractionLLMResponse } from './prompts/extraction';
