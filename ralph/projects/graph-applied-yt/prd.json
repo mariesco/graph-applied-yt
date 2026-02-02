@@ -72,8 +72,8 @@
       ],
       "acceptance": "Migrations run successfully and tables are created",
       "priority": 2,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Installed drizzle-orm, pg, drizzle-kit. Created Drizzle schema with all PRD tables (conversation_sessions, messages, evaluations, evaluation_runs). Created db client singleton with connection pooling. Added query helpers for sessions, messages, evaluations. Build passes."
     },
     {
       "id": "1.6",
@@ -87,8 +87,8 @@
       ],
       "acceptance": "Can create nodes/relations and query graph via Cypher",
       "priority": 2,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created graph client (client.ts) with executeCypher, testGraphConnection, ensureGraphExists. Created operations.ts with full CRUD for nodes and relations including upsert. Created queries.ts with getFullGraph, getContext, getContextAsText, getGraphStats, resetGraph, searchNodes."
     },
     {
       "id": "1.7",

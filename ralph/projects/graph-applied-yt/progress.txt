@@ -95,3 +95,76 @@ Created: 2026-02-02 08:39:37
 - createBooleanSchema helper handles 'true'/'false'/'1'/'0' strings
 - Port schema uses z.coerce.number() for string-to-number conversion
 
+## Story 1.5 - 2026-02-02
+
+### Completed
+- Installed drizzle-orm, pg, @types/pg, drizzle-kit
+- Created Drizzle schema (src/lib/db/schema.ts) matching all PRD SQL tables
+- Created drizzle.config.ts for migrations
+- Created database client singleton with connection pooling
+- Created query helpers for sessions, messages, evaluations
+
+### Database Schema Tables
+- conversation_sessions: chat sessions with agent type and model info
+- messages: individual messages with tokens/latency tracking
+- evaluations: question evaluation results with LLM-judge scores
+- evaluation_runs: complete evaluation run metrics
+
+### Query Helpers Available
+- sessions: createSession, getSessionById, getSessions, touchSession, deleteSession
+- messages: createMessage, getMessagesBySession, getRecentMessages, getMessageCount, getSessionTokenUsage
+- evaluations: createEvaluation, getEvaluationsByRun, createEvaluationRun, updateEvaluationRunStatus, updateEvaluationRunMetrics
+
+### Codebase Patterns
+- Database module at @/lib/db
+- Schema uses Drizzle pg-core types (pgTable, uuid, varchar, text, etc.)
+- Client uses connection pooling (max 20 connections)
+- executeRawQuery() available for AGE Cypher queries
+- Row types inferred from schema ($inferSelect, $inferInsert)
+- npm scripts: db:generate, db:migrate, db:push, db:studio
+
+## Story 1.6 - 2026-02-02
+
+### Completed
+- Created Apache AGE graph client (src/lib/graph/client.ts)
+- Created node/relation CRUD operations (src/lib/graph/operations.ts)
+- Created graph query functions (src/lib/graph/queries.ts)
+- Created index file for module exports (src/lib/graph/index.ts)
+- All lint and typecheck passing
+
+### Graph Client Functions Available
+- executeCypher() - Execute Cypher queries with AGE setup
+- executeCypherMutation() - Execute write-only Cypher operations
+- testGraphConnection() - Test AGE extension and graph existence
+- ensureGraphExists() - Idempotent graph creation
+- getGraphInfo() - Get graph metadata and counts
+
+### Graph Operations Available
+- Nodes: createNode, getNode, getNodeById, updateNode, deleteNode, nodeExists, upsertNode
+- Relations: createRelation, createRelationByIds, getRelations, relationExists, deleteRelation, upsertRelation
+
+### Graph Queries Available
+- getFullGraph() - Get complete KnowledgeGraph for visualization
+- getNodesByType() - Filter nodes by type
+- getConnectedNodes() - Get 1-hop neighbors
+- getContext() - Get subgraph around user (configurable depth)
+- getContextAsText() - Format context for LLM prompts
+- getGraphStats() - Node/relation counts by type
+- resetGraph() - Clear all nodes and relations
+- clearNodesByType() - Clear nodes of specific type
+- searchNodes() - Search by name (case-insensitive)
+
+### Codebase Patterns
+- Graph module at @/lib/graph
+- AGE requires LOAD 'age' and SET search_path per session - handled in executeCypher
+- Uses transactions with BEGIN/COMMIT/ROLLBACK for safety
+- AGE returns agtype as JSON strings - automatically parsed
+- Escapes strings in Cypher to prevent injection
+- getContextAsText() formats graph data for system prompts
+
+### Gotchas
+- AGE search_path must include ag_catalog for Cypher functions
+- AGE cypher() function requires explicit column definitions (e.g., "n agtype")
+- Node IDs in properties are strings, but AGE internal IDs are numbers
+- DETACH DELETE needed to delete nodes with relations
+
