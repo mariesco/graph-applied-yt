@@ -605,8 +605,8 @@
       ],
       "acceptance": "Can execute custom Cypher queries via API",
       "priority": 5,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created POST /api/graph/query endpoint with comprehensive security: blocks SQL injection patterns, AGE-specific attacks, and mutations by default (allowMutations flag). Auto-infers return columns from RETURN clause or accepts explicit returnColumns param. Returns execution time and parsed results."
     },
     {
       "id": "3.8",
@@ -620,8 +620,8 @@
       ],
       "acceptance": "Chat shows typing indicator and streams responses smoothly",
       "priority": 5,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. TypingIndicator component already existed with bounce/pulse/minimal variants. Added streaming props to ChatWindow (isStreaming, streamingMessageId, streamingContent). Updated MessageList to pass streaming props to Message. StreamingMessage component handles cursor animation and smooth scroll. Typing indicator shows during thinking phase, then StreamingMessage cursor takes over during streaming. Exported StreamingMessage from @/components/chat."
     },
     {
       "id": "3.9",

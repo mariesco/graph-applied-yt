@@ -908,3 +908,67 @@ const {
 - streamText returns a promise that resolves to StreamTextResult
 - The onFinish callback runs async, errors there won't affect response
 - Cast model to LanguageModel type for SDK compatibility
+
+## Story 2.9 - 2026-02-02
+
+### Completed
+- Created POST /api/graph/query endpoint for arbitrary Cypher queries
+- Implemented comprehensive input validation and sanitization
+- Added security blocks for SQL injection and AGE-specific attacks
+- Mutations disabled by default (allowMutations: false flag)
+- Auto-infers return columns from RETURN clause
+- TypeScript builds, lint passes
+
+### API Endpoint: POST /api/graph/query
+Request: { query: string, allowMutations?: boolean, returnColumns?: string }
+Response: { success: true, data: { rows: Record[], rowCount: number, executionTimeMs: number } }
+
+### Security Features
+- Blocks SQL injection patterns: UNION SELECT, --, /*, chained statements
+- Blocks AGE-specific attacks: cypher(), create_graph, drop_graph, load 'age'
+- Blocks $$ delimiter escape attempts
+- Mutations (CREATE, SET, DELETE, MERGE, REMOVE) blocked by default
+- Even with allowMutations=true, logs dangerous keywords (DELETE, DROP)
+
+### Codebase Patterns
+- Graph query endpoint at src/app/api/graph/query/route.ts
+- Uses pool.connect() directly for transaction control (not executeCypher)
+- RETURN column inference using regex parsing with depth tracking for parentheses
+- Column names default to agtype for AGE compatibility
+
+### Gotchas
+- Regex 's' flag (dotall) not available in TypeScript es5/es2015 target - replace newlines before matching
+- AGE requires explicit column definitions in the AS clause
+- Complex RETURN expressions (functions with commas) need parenthesis depth tracking
+- Error messages should be sanitized to not leak internal details
+
+## Story 3.8 - 2026-02-02
+
+### Completed
+- Enhanced ChatWindow with streaming support props
+- Added streaming state props: isStreaming, streamingMessageId, streamingContent
+- Typing indicator shows during thinking phase (before streaming starts)
+- StreamingMessage cursor takes over during actual token streaming
+- Exported StreamingMessage component from @/components/chat
+
+### Chat UX Flow
+1. User sends message → isLoading=true, isTyping=true
+2. Waiting for first token → TypingIndicator shows "Thinking..." or "Thinking with memory..."
+3. First token arrives → isStreaming=true, StreamingMessage with blinking cursor takes over
+4. Streaming continues → StreamingMessage auto-scrolls as content grows
+5. Complete → isStreaming=false, final message rendered normally
+
+### Components Enhanced
+- **ChatWindow**: Added isStreaming, streamingMessageId, streamingContent, typingLabel props
+- **MessageList**: Already had streaming props, now properly connected
+- **StreamingMessage**: Exported for direct use if needed
+
+### Codebase Patterns
+- Typing indicator shows when isTyping && !isStreaming
+- Once streaming starts, the StreamingMessage cursor provides visual feedback
+- Agent-specific typing labels: "Thinking with memory..." for with_kg agent
+- StreamingMessage auto-scrolls on content growth
+
+### Gotchas
+- Don't show typing indicator while streaming - cursor is enough visual feedback
+- useChat hook provides all streaming state needed for ChatWindow integration

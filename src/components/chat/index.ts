@@ -17,7 +17,10 @@ export { InputBar } from './InputBar';
 export type { InputBarProps } from './InputBar';
 
 export { TypingIndicator } from './TypingIndicator';
-export type { TypingIndicatorProps } from './TypingIndicator';
+export type { TypingIndicatorProps, TypingIndicatorSize, TypingIndicatorVariant } from './TypingIndicator';
 
 export { TokenCounter } from './TokenCounter';
 export type { TokenCounterProps } from './TokenCounter';
+
+export { StreamingMessage } from './StreamingMessage';
+export type { StreamingMessageProps } from './StreamingMessage';

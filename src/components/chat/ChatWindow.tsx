@@ -17,10 +17,18 @@ export interface ChatWindowProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   isConnected?: boolean;
   isLoading?: boolean;
   isTyping?: boolean;
+  /** Whether the LLM is actively streaming a response */
+  isStreaming?: boolean;
+  /** ID of the message currently being streamed */
+  streamingMessageId?: string;
+  /** Current streamed content (updates as tokens arrive) */
+  streamingContent?: string;
   showMetadata?: boolean;
   autoScroll?: boolean;
   readOnly?: boolean;
   emptyMessage?: string;
+  /** Label for the typing indicator */
+  typingLabel?: string;
   onSendMessage?: (message: string) => void;
 }
 
@@ -36,10 +44,14 @@ export const ChatWindow = forwardRef<HTMLDivElement, ChatWindowProps>(
       isConnected = true,
       isLoading = false,
       isTyping = false,
+      isStreaming = false,
+      streamingMessageId,
+      streamingContent,
       showMetadata = false,
       autoScroll = true,
       readOnly = false,
       emptyMessage,
+      typingLabel,
       onSendMessage,
       className = '',
       ...props
@@ -51,6 +63,15 @@ export const ChatWindow = forwardRef<HTMLDivElement, ChatWindowProps>(
         onSendMessage(message);
       }
     };
+
+    // Show typing indicator when typing but NOT yet streaming
+    // (once streaming starts, the StreamingMessage component shows the cursor)
+    const showTypingIndicator = isTyping && !isStreaming;
+
+    // Determine typing label based on agent type
+    const indicatorLabel = typingLabel ?? (
+      agentType === 'with_kg' ? 'Thinking with memory...' : 'Thinking...'
+    );
 
     return (
       <div
@@ -73,11 +94,20 @@ export const ChatWindow = forwardRef<HTMLDivElement, ChatWindowProps>(
             showMetadata={showMetadata}
             autoScroll={autoScroll}
             emptyMessage={emptyMessage}
+            streamingMessageId={streamingMessageId}
+            streamingContent={streamingContent}
             className="h-full"
           />
         </div>
 
-        {isTyping && <TypingIndicator />}
+        {showTypingIndicator && (
+          <TypingIndicator
+            label={indicatorLabel}
+            showLabel
+            size="md"
+            variant="default"
+          />
+        )}
 
         {!readOnly && onSendMessage && (
           <InputBar
