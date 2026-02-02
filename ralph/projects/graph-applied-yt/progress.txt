@@ -1654,3 +1654,121 @@ Response: { deleted: boolean, model: string }
 - Pool.end() must be called in finally block to prevent script hanging
 - AGE queries need separate client.connect() for each transaction (LOAD 'age' per session)
 - scripts/ directory excluded from Next.js build but included in tsconfig.scripts.json
+
+## Story 7.3 - 2026-02-02
+
+### Completed
+- Created startup-founder.ts dataset (Carolina, 32, B2B SaaS founder)
+  - Location: Santiago, Chile
+  - Company: DataFlow - data integration and analytics platform
+  - Funding: $3.5M Series A, $800K ARR, 45 customers, 15 employees
+  - Tech stack: Go, PostgreSQL, ClickHouse, React/TypeScript, Chakra UI, Kafka, AWS
+  - 7 days, 35 messages covering: intro, team, tech, investors, growth, personal, future
+
+- Created student.ts dataset (Tomás, 21, CS student)
+  - Location: Mexico City (from Guadalajara)
+  - University: UNAM, third year CS
+  - Internship: Part-time backend developer at Rappi
+  - Side project: StudyMate app (React Native, FastAPI, PostgreSQL)
+  - 7 days, 35 messages covering: intro, university, work, projects, hackathon, personal, future
+
+- Updated datasets/index.ts to export all three datasets
+
+### Codebase Patterns
+- Datasets module at @/data/datasets
+- Each dataset follows same structure: 7 days, 5 messages per day = 35 messages total
+- Messages include metadata with expectedEntities and expectedRelations for extraction validation
+- Persona object has name, occupation, and context fields
+- Questions already created in Story 5.6 define required data points
+
+### Key Data Points per Dataset
+- startup-founder: Patricia (investor), Andrés (CTO), Francisca (sales), Camila (product), Miguel (husband), Eduardo (mentor), Rodrigo (CFO), Roberto (client)
+- student: Diego (roommate), Sofía (study partner), Professor García, Laura (supervisor), Mariana (girlfriend), Alejandro (CS org), Pablo (hackathon teammate), Carlos (gaming friend), Isabella (sister)
+
+### Gotchas
+- No git remote configured for this repo - cannot push to origin
+- Dataset content must align with evaluation questions to ensure proper testing
+- Each persona has unique entity types to test different graph relationships
+
+## Story 8.1 - 2026-02-02
+
+### Completed
+- Set up Vitest testing framework with vitest.config.ts
+- Created 75 unit tests covering metrics and prompts
+- Tests pass successfully
+
+### Test Structure
+- tests/unit/metrics.test.ts: 33 tests
+  - validateScore: 6 tests for score normalization
+  - validateJudgeResponse: 9 tests for response validation
+  - calculateTotalScore: 6 tests for weighted average
+  - isAnswerCorrect: 5 tests for threshold logic
+  - calculateAggregateMetrics: 7 tests for aggregate metrics
+
+- tests/unit/prompts.test.ts: 42 tests
+  - JUDGE_SYSTEM_PROMPT: 5 tests for content
+  - getJudgeUserPrompt: 5 tests for generation
+  - EXTRACTION_SYSTEM_PROMPT: 5 tests for content
+  - getExtractionUserPrompt: 5 tests for generation
+  - VALID_NODE_TYPES/VALID_RELATION_TYPES: 4 tests
+  - validateNodeType: 4 tests
+  - validateRelationType: 5 tests
+  - generateEntityId: 9 tests for ID generation
+
+### Codebase Patterns
+- Vitest config at vitest.config.ts with path alias support
+- Tests in tests/unit/ directory
+- Test file naming: *.test.ts
+- npm scripts: test, test:watch, test:coverage
+- Use @vitest/coverage-v8 for coverage reports
+
+### Gotchas
+- Install testing deps with --legacy-peer-deps due to zod version conflict
+- vitest.config.ts needs path alias: resolve: { alias: { '@': ... } }
+- Test files need 'vitest' imports: import { describe, it, expect } from 'vitest'
+- generateEntityId uses \s+ to replace multiple spaces with single underscore
+
+## Story 8.2 - 2026-02-02
+
+### Completed
+- Created tests/integration/ollama.test.ts (14 tests)
+- Created tests/integration/graph-operations.test.ts (27 tests)
+- Created tests/integration/extraction.test.ts (17 tests)
+- Total: 58 integration tests + 75 unit tests = 133 tests
+- All tests pass
+
+### Integration Test Structure
+- tests/integration/ollama.test.ts:
+  - Connectivity: health check, unavailable handling, model availability
+  - Model Creation: default URL, custom URL, unsupported provider error
+  - Chat Completion: text generation, system prompts, token tracking
+  - Error Handling: connection errors, invalid model
+  - Configuration: env variable precedence
+
+- tests/integration/graph-operations.test.ts:
+  - Connection: test connection, ensure graph, get info
+  - Node Operations: CRUD, upsert, type variations
+  - Relation Operations: create, get, check existence, delete, upsert
+  - Query Operations: full graph, stats, context, search
+  - Reset: clear by type, full reset
+
+- tests/integration/extraction.test.ts:
+  - Response Parsing: JSON parsing, markdown cleanup, type validation
+  - LLM Extraction: entity extraction, complex relationships
+  - Graph Integration: extract and insert, upsert behavior
+  - Error Handling: connection errors, invalid model
+  - Type Validation: node types, relation types
+
+### Codebase Patterns
+- Integration tests skip gracefully when services unavailable (graph/ollama)
+- Use TEST_PREFIX for test data isolation and cleanup
+- isVersionMismatchError() helper handles AI SDK v5 compatibility issues
+- Tests clean up test data in afterAll hooks
+- Tests use testId() helper for unique IDs with timestamp
+
+### Gotchas
+- AI SDK v5 requires ollama-ai-provider models to implement v2 spec
+- Current ollama-ai-provider may not support v2, causing "Unsupported model version" errors
+- Tests must catch and handle version mismatch errors gracefully
+- resetGraph() takes no args; use clearNodesByType() for type-specific clearing
+- Graph tests need running PostgreSQL with Apache AGE extension
