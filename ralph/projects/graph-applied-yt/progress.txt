@@ -368,3 +368,50 @@ Response: { messages: Message[], stats?: MessageStats }
 - Next.js 15+ uses Promise<> for route params (context.params)
 - Zod v4 API differs from v3 - use `message` instead of `errorMap` for enums
 
+## Story 2.6 - 2026-02-02
+
+### Completed
+- Created content-creator.ts dataset (7 days, 35 messages about tech creator Martín)
+- Created src/data/datasets/index.ts with dataset registry and utilities
+- Created GET /api/dataset for listing all datasets
+- Created GET /api/dataset/[id] for specific dataset with format options
+- Created POST /api/dataset/reset for resetting dataset state
+- Added 'dataset' to DebugCategory type
+- Build passes
+
+### Dataset Utility Functions Available
+- getAllDatasets() - Get all datasets with summary info
+- getDatasetById(id) - Get specific dataset
+- getDatasetDay(datasetId, dayNumber) - Get specific day
+- getAllDatasetMessages(datasetId) - Get flat message list with day/index
+- getDatasetMessage(datasetId, day, index) - Get specific message
+- getNextMessagePosition(datasetId, day, index) - Navigation forward
+- getPreviousMessagePosition(datasetId, day, index) - Navigation backward
+- calculateDatasetProgress(datasetId, day, index) - Progress calculation
+
+### API Endpoints Created
+
+**GET /api/dataset**
+Response: { datasets: DatasetSummary[] }
+
+**GET /api/dataset/[id]**
+Query params: dayNumber?, format? ('full' | 'days' | 'messages')
+Response: { dataset: Dataset } | { day: DatasetDay } | { messages: ... }
+
+**POST /api/dataset/reset**
+Request: { datasetId: string, confirm: true, resetGraph?: boolean }
+Response: { sessionsDeleted: number, graphReset: boolean, datasetId: string }
+
+### Codebase Patterns
+- Datasets defined in src/data/datasets/ as TypeScript files
+- Dataset registry at src/data/datasets/index.ts exports all datasets
+- Import datasets with @/data/datasets
+- Dataset API routes in src/app/api/dataset/
+- Use `await context.params` for dynamic route params in Next.js 15+
+
+### Content Creator Dataset Details
+- Persona: Martín, 28, tech content creator from Buenos Aires
+- Channel: CodeWithMartin (150k subscribers)
+- 7 days of messages covering: introduction, projects, relationships, preferences, events, deep topics, wrap-up
+- 35 total messages with metadata for expected entities/relations
+
