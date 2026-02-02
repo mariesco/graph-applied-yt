@@ -339,10 +339,12 @@ export function getAppConfig(): AppConfig {
 
 // ============ Debug Logging ============
 
+export type DebugCategory = 'extraction' | 'graph' | 'general' | 'chat';
+
 /**
  * Logs a debug message if debug mode is enabled.
  */
-export function debugLog(category: 'extraction' | 'graph' | 'general', message: string, data?: unknown): void {
+export function debugLog(category: DebugCategory, message: string, data?: unknown): void {
   const flags = getFeatureFlags();
 
   const shouldLog =

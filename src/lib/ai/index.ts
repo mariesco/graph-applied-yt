@@ -15,3 +15,14 @@ export {
 } from './provider';
 
 export type { OllamaHealthResult } from './provider';
+
+export {
+  generateChatResponse,
+  generateNoMemoryResponse,
+  generateWithKGResponse,
+  NO_MEMORY_SYSTEM_PROMPT,
+  getWithKGSystemPrompt,
+  formatMessageForAI,
+} from './chat';
+
+export type { ChatCompletionResult } from './chat';
