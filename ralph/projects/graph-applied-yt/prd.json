@@ -206,8 +206,8 @@
       ],
       "acceptance": "Health endpoint returns status of all dependencies",
       "priority": 4,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created GET /api/health endpoint with parallel checks for database, graph, and Ollama. Returns healthy/degraded/unhealthy status with appropriate HTTP codes. Created GET/PUT/DELETE /api/config for runtime AI provider configuration with in-memory overrides."
     },
     {
       "id": "3.1",
@@ -221,8 +221,8 @@
       ],
       "acceptance": "All base components render correctly and are reusable",
       "priority": 3,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created all base UI components: Button (5 variants, 3 sizes, loading), Card (3 variants with header/title/content/footer), Badge (5 variants, 3 sizes, dot), Select (options, placeholder, error), Slider (label, value, formatter), Progress (4 variants, 3 sizes, animated), Tooltip (4 positions, delay), Dialog (4 sizes, with actions, ConfirmDialog), Tabs (controlled/uncontrolled), Table (striped, hoverable, sortable), Chart (bar, comparison, score). All exported from @/components/ui."
     },
     {
       "id": "3.2",
@@ -236,8 +236,8 @@
       ],
       "acceptance": "ChatWindow displays messages with proper styling per role",
       "priority": 4,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created 7 chat components: ChatWindow (main container), ChatHeader (agent type, model info, tokens), MessageList (scrollable with auto-scroll), Message (role-based styling), InputBar (textarea with Enter submit), TokenCounter (usage with progress), TypingIndicator (animated dots). All exported from @/components/chat."
     },
     {
       "id": "3.3",
@@ -251,8 +251,8 @@
       ],
       "acceptance": "Split view shows both chats and graph side by side",
       "priority": 4,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created SplitView component with 3 resizable columns using mouse drag. Created DemoHeader with dataset selector, system status indicator, and settings button. Created GraphPlaceholder showing stats with visual node preview. All exported from @/components/demo."
     },
     {
       "id": "3.4",
@@ -266,8 +266,8 @@
       ],
       "acceptance": "Graph renders nodes and edges with animations",
       "priority": 4,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Installed react-force-graph-2d. Created 6 graph components: GraphCanvas (force-directed rendering with custom node/link drawing), GraphVisualization (main wrapper with all features), GraphControls (zoom/pan/label toggles), GraphStats (compact and detailed stats), NodeDetails (selected node info panel), GraphLegend (collapsible color legend). Supports selection, highlighting, animations."
     },
     {
       "id": "3.5",
@@ -281,8 +281,8 @@
       ],
       "acceptance": "Controls work to navigate through simulation",
       "priority": 5,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created 4 components: SimulationControls (main control bar with play/pause/step/reset/skip buttons and inline speed presets), DayIndicator (badge/text/card variants for showing current day), ProgressBar (simulation progress with optional day markers), SpeedControl (slider and preset buttons). All exported from @/components/demo."
     },
     {
       "id": "3.6",
@@ -296,8 +296,8 @@
       ],
       "acceptance": "Can select dataset and demo loads its conversations",
       "priority": 5,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created DatasetSelector component with dropdown showing all available datasets. Shows dataset description, stats (days, messages), and persona info. Handles loading states during dataset changes with optional onReset callback. Supports sm/md/lg sizes and showDetails toggle. Exported from @/components/demo."
     },
     {
       "id": "3.7",
@@ -311,8 +311,8 @@
       ],
       "acceptance": "Demo page loads and simulation can be played",
       "priority": 5,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created full demo page with SplitView layout, simulation state management, dataset fetching/selection, chat API integration for both agents, GraphVisualization with dynamic import (SSR disabled), and simulation controls (play/pause/step/reset/skip/speed). Entity extraction updates graph in real-time. Build passes."
     },
     {
       "id": "4.1",
@@ -326,8 +326,8 @@
       ],
       "acceptance": "Hook manages chat state and API calls",
       "priority": 4,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created useChat hook in src/hooks/useChat.ts with full chat state management. Features: messages state, sendMessage function with API calls to no-memory/with-kg endpoints, isLoading/isTyping states, error handling, token tracking (totalTokens), latency tracking (averageLatency), session management (createSession, setSession), optimistic updates. Created hooks index file. Build and typecheck pass."
     },
     {
       "id": "4.2",

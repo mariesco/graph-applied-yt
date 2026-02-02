@@ -415,3 +415,363 @@ Response: { sessionsDeleted: number, graphReset: boolean, datasetId: string }
 - 7 days of messages covering: introduction, projects, relationships, preferences, events, deep topics, wrap-up
 - 35 total messages with metadata for expected entities/relations
 
+## Story 2.7 - 2026-02-02
+
+### Completed
+- Created GET /api/health endpoint for system health checks
+- Checks database, graph database, and Ollama status in parallel
+- Returns healthy/degraded/unhealthy status based on dependencies
+- Created GET/PUT/DELETE /api/config for runtime configuration
+- GET returns current AI providers, database, feature flags, app config
+- PUT allows runtime AI provider/model changes (persists until restart)
+- DELETE resets runtime overrides to environment defaults
+
+### API Endpoints Created
+
+**GET /api/health**
+Response: { status: 'healthy'|'degraded'|'unhealthy', database: boolean, graphDatabase: boolean, ollama: boolean, ollamaModels?: string[], timestamp: Date }
+- Returns HTTP 200 for healthy/degraded, 503 for unhealthy
+- Uses Promise.allSettled for parallel checks
+- Determines status based on which dependencies are down
+
+**GET /api/config**
+Query params: includeOllama? (boolean)
+Response: { aiProviders, database, featureFlags, app, validation, ollamaStatus? }
+- Returns full runtime configuration
+- Applies any in-memory overrides to base config
+
+**PUT /api/config**
+Request: { chatProvider?, chatModel?, extractionProvider?, extractionModel?, evalProvider?, evalModel? }
+Response: { updated: string[], config: ProviderConfig }
+- Updates in-memory runtime overrides
+- Changes persist until server restart
+
+**DELETE /api/config**
+Response: { reset: true, config: ProviderConfig }
+- Clears all runtime overrides
+
+### Codebase Patterns
+- Health endpoints at src/app/api/health/
+- Config endpoints at src/app/api/config/
+- Use Promise.allSettled for parallel dependency checks
+- Runtime config uses in-memory overrides (not persisted to env)
+- Health status logic: database/graph down = unhealthy, ollama down = degraded (if using cloud providers)
+
+## Story 3.1 - 2026-02-02
+
+### Completed
+- Created all base UI components in src/components/ui/
+- Components: Button, Card, Badge, Select, Slider, Progress, Tooltip, Dialog, Tabs, Table, Chart
+- All components exported from index.ts barrel file
+- TypeScript passes, ESLint passes
+
+### Components Created
+
+**Button**: variants (primary, secondary, outline, ghost, danger), sizes (sm, md, lg), loading state, icon support
+**Card**: variants (default, bordered, elevated), padding options, with CardHeader, CardTitle, CardContent, CardFooter
+**Badge**: variants (default, success, warning, error, info), sizes (sm, md, lg), dot indicator
+**Select**: options array, placeholder, error state, sizes
+**Slider**: label, showValue, valueFormatter, sizes
+**Progress**: variants, sizes, animated, showLabel, labelFormatter
+**Tooltip**: positions (top, bottom, left, right), delay
+**Dialog**: sizes (sm, md, lg, xl), with DialogActions, ConfirmDialog convenience component
+**Tabs**: Tabs, TabList, TabTrigger, TabContent - controlled/uncontrolled via context
+**Table**: Table, TableHeader, TableBody, TableRow, TableHead (sortable), TableCell - striped, hoverable
+**Chart**: BarChart (horizontal/vertical), ComparisonChart, ScoreDisplay
+
+### Codebase Patterns
+- UI components module at @/components/ui
+- All components are 'use client' (client-side rendering)
+- Use forwardRef for DOM ref access
+- Use type aliases instead of empty interfaces to avoid ESLint errors
+- Components use Tailwind CSS utility classes with variant-based styling
+- Components export both component and types from index.ts
+
+### Gotchas
+- ESLint error for empty interfaces: use `export type X = ...` instead of `export interface X extends Y {}`
+- No remote configured for this repo - commits are local only
+
+## Story 3.2 - 2026-02-02
+
+### Completed
+- Created 7 chat components in src/components/chat/
+- ChatWindow: Main container combining header, messages, and input
+- ChatHeader: Displays agent type (no_memory/with_kg), model info, tokens
+- MessageList: Scrollable message list with auto-scroll
+- Message: Individual message display with role-based styling
+- InputBar: Message input with Enter to send, character limit
+- TokenCounter: Token usage display with optional progress bar
+- TypingIndicator: Animated typing indicator
+- All components exported from index.ts
+
+### Components Created
+
+**ChatWindow**: Main container with props for title, agentType, messages, modelProvider, modelName, tokensUsed, isConnected, isLoading, isTyping, showMetadata, autoScroll, readOnly, onSendMessage
+**ChatHeader**: Header with Badge for agent type, connection status dot
+**MessageList**: Uses useRef for auto-scroll to bottom on new messages
+**Message**: Role-based styling (user=blue, assistant=gray, system=yellow)
+**InputBar**: Textarea auto-resizes, Enter submits (Shift+Enter newline)
+**TokenCounter**: Compact variant available, progress bar with color coding
+**TypingIndicator**: CSS animation with bounce for typing dots
+
+### Codebase Patterns
+- Chat components module at @/components/chat
+- Chat components follow same patterns as UI components (forwardRef, 'use client')
+- AgentType config objects for consistent styling per agent type
+- Role-based style maps for message rendering
+- Auto-scroll pattern with useRef + useEffect
+
+### Gotchas
+- Button prop is `isLoading` not `loading` (check existing component props before using)
+- Types import from @/lib/types for Message, AgentType, AIProvider
+
+## Story 3.3 - 2026-02-02
+
+### Completed
+- Created SplitView component with 3 resizable columns
+- Created DemoHeader component with dataset selector and system status
+- Created GraphPlaceholder component showing stats while full visualization is built
+- All components exported from src/components/demo/index.ts
+- TypeScript compiles, lint passes, build succeeds
+
+### Components Created
+
+**SplitView**: 3-column resizable layout
+- Props: leftPanel, centerPanel, rightPanel, leftTitle, centerTitle, rightTitle
+- initialLeftWidth, initialRightWidth (percentages, default 30%)
+- minPanelWidth (default 15%), resizable, showDividers
+- Uses mouse drag events on document for smooth resizing
+- Combines containerRef and forwarded ref properly
+
+**DemoHeader**: Top navigation bar
+- Props: datasets, selectedDatasetId, onDatasetChange
+- systemStatus (healthy/degraded/unhealthy with color indicator)
+- onSettingsClick, isLoading
+- Uses Select component from @/components/ui
+
+**GraphPlaceholder**: Graph stats display
+- Props: stats (GraphStats), isLoading, error
+- Shows animated loading spinner when loading
+- Shows error message with warning icon
+- Shows visual placeholder with orbiting node counts when data exists
+- Shows empty state with prompt to start simulation
+- Uses Badge component and NODE_COLORS constant
+
+### Codebase Patterns
+- Demo components module at @/components/demo
+- Follow same patterns as UI and chat components (forwardRef, 'use client')
+- Use NODE_COLORS from @/lib/types for consistent graph node colors
+- Use HealthStatus type for system status indicators
+- Document-level event listeners for drag operations
+
+### Gotchas
+- No remote configured for this repo - git push will fail
+- Must properly handle both internal ref (containerRef) and forwarded ref
+- MouseEvent type from React differs from global MouseEvent
+
+## Story 3.4 - 2026-02-02
+
+### Completed
+- Installed react-force-graph-2d for force-directed graph visualization
+- Created 6 graph visualization components in src/components/graph/
+- Build and lint pass
+
+### Components Created
+
+**GraphCanvas**: Core force-graph rendering component
+- Uses react-force-graph-2d's ForceGraph2D component
+- Custom nodeCanvasObject for node rendering with selection/highlight states
+- Custom linkCanvasObject for directed edges with arrows
+- Exposes ref methods: zoomIn, zoomOut, resetZoom, centerGraph, focusOnNode
+- Handles node click, hover, background click events
+- Auto-detects dimensions from container when not provided as props
+
+**GraphVisualization**: Main wrapper component
+- Combines GraphCanvas, GraphControls, GraphStats, NodeDetails, GraphLegend
+- Manages selected/hovered node state
+- Computes highlighted nodes (connected to selected)
+- Configurable showControls, showStats, showLegend, showNodeDetails
+- controlsPosition prop for overlay positioning
+
+**GraphControls**: Zoom and view control buttons
+- Zoom in/out/reset, center graph
+- Toggle labels, toggle link labels
+- compact mode for horizontal layout
+
+**GraphStats**: Node and relation count display
+- compact mode: inline badge with counts
+- expanded mode: card with breakdown by type
+
+**NodeDetails**: Selected node info panel
+- Shows type badge, ID, properties
+- Uses Tailwind ring with CSS variable for dynamic color
+
+**GraphLegend**: Node type color legend
+- Collapsible with expand/collapse toggle
+- Shows node types present in current graph
+
+### Codebase Patterns
+- Graph components module at @/components/graph
+- react-force-graph-2d ref type is ForceGraphMethods (import from package)
+- Use requestAnimationFrame for deferred dimension measurement (avoids ESLint set-state-in-effect error)
+- Compute values derived from props directly instead of syncing to state
+- Use Tailwind CSS variable --tw-ring-color for dynamic ring colors
+
+### Gotchas
+- ESLint react-hooks/set-state-in-effect rule is strict - use deferred callbacks (RAF/setTimeout) or compute values directly
+- ForceGraphMethods ref must use undefined as initial value: useRef<ForceGraphMethods | undefined>(undefined)
+- react-force-graph-2d requires --legacy-peer-deps due to peer dependency conflicts
+- Node/link objects in callbacks need type assertion to access custom properties
+- ringColor is not a valid CSS property - use --tw-ring-color CSS variable instead
+
+## Story 3.5 - 2026-02-02
+
+### Completed
+- Created SimulationControls component with play/pause/step/reset/skip buttons
+- Created DayIndicator component with badge/text/card variants
+- Created ProgressBar component for simulation progress
+- Created SpeedControl component with slider and preset buttons
+- All components exported from @/components/demo
+
+### Components Created
+
+**SimulationControls**: Main control bar
+- Props: status, currentDay, totalDays, currentMessageIndex, totalMessagesInDay, progressPercent, speed
+- Callbacks: onPlay, onPause, onStepForward, onStepBackward, onReset, onSkipDay, onSpeedChange
+- Inline progress bar and status info
+- Speed preset buttons (0.5x, 1x, 1.5x, 2x, 3x)
+- Compact mode for smaller displays
+
+**DayIndicator**: Day progress display
+- Three variants: badge, text, card
+- Shows current/total days and optional day label
+- Card variant shows day number in a circle
+
+**ProgressBar**: Simulation progress visualization
+- Shows day and message counts
+- Optional day markers for multi-day datasets
+- Configurable size (sm/md/lg)
+
+**SpeedControl**: Playback speed control
+- Slider for continuous speed adjustment
+- Preset buttons for quick speed selection
+- Can show slider, presets, or both
+
+### Codebase Patterns
+- Demo components module at @/components/demo
+- SVG icons defined inline as functional components (PlayIcon, PauseIcon, etc.)
+- Use existing UI components (Button, Badge, Slider) from @/components/ui
+- Components follow same patterns: forwardRef, 'use client', size props
+
+
+## Story 3.6 - 2026-02-02
+
+### Completed
+- Created DatasetSelector component in src/components/demo/DatasetSelector.tsx
+- Dropdown showing all available datasets with their names
+- Shows dataset details: description, stats (days count, messages count), persona info
+- Loading state handling for both isLoading and isResetting states
+- Optional onReset callback for clearing state when dataset changes
+- Supports size variants (sm/md/lg) and showDetails toggle
+- Exported from @/components/demo/index.ts
+
+### Components Created
+
+**DatasetSelector**: Dataset selection component
+- Props: datasets, selectedDatasetId, onChange, onReset?, isLoading?, showDetails?, size?
+- Shows dropdown with dataset names
+- Displays dataset description and stats when showDetails=true
+- Shows loading spinner in dropdown and "Resetting state..." message during reset
+- Uses Badge component for stats display (days, messages, persona)
+
+### Codebase Patterns
+- Demo components follow same patterns as UI components (forwardRef, 'use client')
+- Use inline SVG components for icons (ChevronDownIcon, LoadingSpinner)
+- Use async handleChange pattern for callbacks that may need await
+- No remote configured for repo - commits are local only
+
+## Story 3.7 - 2026-02-02
+
+### Completed
+- Created main demo page at src/app/demo/page.tsx
+- Full simulation implementation with state management
+- Dataset fetching and selection integrated
+- Both chat windows (no-memory and with-KG) connected to APIs
+- GraphVisualization integrated with dynamic import
+- Simulation controls fully wired (play/pause/step/reset/skip/speed)
+- Entity extraction on user messages updates graph in real-time
+- Token and latency tracking for both agents
+- Loading states and system health indicators
+
+### Demo Page Features
+- SplitView with 3 panels: no-memory chat | with-KG chat | graph
+- DemoHeader with dataset selector and system status
+- SimulationControls with play/pause/step/reset/skip/speed
+- Real-time graph updates from entity extraction
+- Progress tracking and day/message navigation
+
+### Technical Implementation
+- State managed via useState with DemoPageState interface
+- Simulation loop uses setInterval with speed control
+- processCurrentMessage() handles message sending to both agents
+- extractEntities() calls /api/graph/extract and refreshes graph
+- advanceSimulation() handles message/day progression
+
+### Codebase Patterns
+- GraphCanvas/GraphVisualization MUST use dynamic import with ssr: false
+  due to react-force-graph-2d requiring browser APIs (window, canvas)
+- Barrel exports for graph components should only export types, not components
+- Usage: dynamic(() => import('./GraphVisualization').then(m => m.GraphVisualization), { ssr: false })
+- Demo page uses 'use client' for client-side rendering
+
+### Gotchas
+- react-force-graph-2d causes "window is not defined" during SSR
+- Must use next/dynamic with { ssr: false } for any component using it
+- Don't export GraphCanvas or GraphVisualization from barrel (index.ts)
+- Type-only exports are safe: export type { GraphCanvasProps }
+
+## Story 4.1 - 2026-02-02
+
+### Completed
+- Created useChat hook in src/hooks/useChat.ts
+- Created hooks index file at src/hooks/index.ts for barrel exports
+- Build and typecheck pass
+
+### Hook Features
+- **State Management**: messages, isLoading, isTyping, error, session
+- **Token Tracking**: totalTokens computed from message history
+- **Latency Tracking**: averageLatency computed from request times
+- **Session Management**: createSession, setSession, reset
+- **Optimistic Updates**: User messages added immediately before API response
+- **Error Handling**: Rolls back optimistic updates on error
+
+### useChat API
+```typescript
+const {
+  // State
+  messages, isLoading, isTyping, error, session,
+  totalTokens, averageLatency, messageCount,
+  // Actions
+  sendMessage, addMessage, clearMessages, reset,
+  setSession, createSession, clearError,
+} = useChat({
+  agentType: 'with_kg',
+  modelProvider: 'ollama',
+  modelName: 'llama3.2:8b',
+  onMessageSent, onResponseReceived, onError,
+  userId: 'user',
+  contextDepth: 2,
+});
+```
+
+### Codebase Patterns
+- Hooks module at @/hooks
+- Hooks use 'use client' directive for client-side functionality
+- Export types separately from index for better tree-shaking
+- Use useRef for mutable tracking data (latencies) that don't need to trigger re-renders
+- Optimistic updates pattern: add message locally, then reconcile with server response
+
+### Gotchas
+- Session must exist before sending messages - use createSession first
+- Both no-memory and with-kg endpoints use same interface but different URLs
+- KG agent requires userId and contextDepth for graph context lookup
