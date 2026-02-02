@@ -710,8 +710,8 @@
       ],
       "acceptance": "Can view and navigate past conversations",
       "priority": 9,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created ConversationHistory component for listing past sessions with timestamps and relative time display. Created SessionViewer component for viewing full message history. Created useConversationHistory hook for state management. Features: filter by agent type/dataset, view messages, resume conversations, delete sessions, auto-refresh, compact/full modes."
     },
     {
       "id": "7.6",
@@ -725,8 +725,8 @@
       ],
       "acceptance": "Can upload custom datasets in JSON format",
       "priority": 9,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created POST/GET/DELETE /api/dataset/upload endpoints with Zod validation for dataset JSON format. Validation includes: ID uniqueness, day sequence, message structure, persona fields. Updated datasets/index.ts with custom dataset registry (addCustomDataset, removeCustomDataset, getCustomDatasets, isCustomDataset, clearCustomDatasets). Created DatasetUpload component with dialog UI, file validation, progress states, and error handling. Reserved IDs (content-creator, startup-founder, student) cannot be overwritten. In-memory storage (persists until server restart)."
     },
     {
       "id": "7.7",

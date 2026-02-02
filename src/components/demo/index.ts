@@ -8,6 +8,7 @@ export { DayIndicator, type DayIndicatorProps } from './DayIndicator';
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export { SpeedControl, type SpeedControlProps } from './SpeedControl';
 export { DatasetSelector, type DatasetSelectorProps } from './DatasetSelector';
+export { DatasetUpload, type DatasetUploadProps, type UploadedDataset } from './DatasetUpload';
 export {
   ConversationHistory,
   SessionViewer,

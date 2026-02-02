@@ -1772,3 +1772,100 @@ Response: { deleted: boolean, model: string }
 - Tests must catch and handle version mismatch errors gracefully
 - resetGraph() takes no args; use clearNodesByType() for type-specific clearing
 - Graph tests need running PostgreSQL with Apache AGE extension
+
+## Story 7.5 - 2026-02-02
+
+### Completed
+- Created ConversationHistory component in src/components/demo/ConversationHistory.tsx
+- Created SessionViewer component for viewing full session messages
+- Created useConversationHistory hook in src/hooks/useConversationHistory.ts
+- Updated demo index and hooks index with new exports
+- Build and all 133 tests pass
+
+### Components Created
+
+**ConversationHistory**: Main history list component
+- Props: agentType, datasetId, selectedSessionId, onSelect, onResume, onDelete, limit, showDelete, showResume, autoRefreshInterval, compact
+- Lists sessions with relative timestamps (e.g., "2h ago", "Yesterday")
+- Clickable sessions load full message history
+- Resume and delete actions on each session
+- Auto-refresh capability with configurable interval
+- Compact mode for smaller displays
+
+**SessionViewer**: Session message viewer
+- Props: session, onClose, onResume
+- Shows session metadata (agent type, model, created date)
+- Displays all messages with role-based styling
+- Resume button to continue conversation
+
+**useConversationHistory Hook**:
+- fetchSessions, refreshSessions (silent), selectSession, loadSession, deleteSession
+- Manages sessions list, selected session, loading/refreshing/error states
+- Auto-refresh support
+
+### Codebase Patterns
+- Demo components at @/components/demo
+- Conversation history components follow same patterns as other demo components
+- Use Omit<HTMLAttributes<>, 'onSelect'> when prop name conflicts with HTML attributes
+- formatRelativeTime helper for human-readable timestamps
+- SessionItem is a reusable sub-component for individual session display
+
+### Gotchas
+- No git remote configured for this repo - commits are local only
+- API responses return createdAt as Date objects that need to be constructed with new Date()
+
+## Story 7.6 - 2026-02-02
+
+### Completed
+- Created POST/GET/DELETE /api/dataset/upload endpoint for custom dataset management
+- Implemented Zod validation schema for uploaded dataset JSON format
+- Updated datasets/index.ts with custom dataset registry (in-memory storage)
+- Created DatasetUpload component with dialog UI and file upload handling
+
+### API Endpoints Created
+
+**POST /api/dataset/upload**
+Request: Dataset JSON matching schema
+Response: { dataset: Dataset }
+- Validates: ID format (lowercase, hyphens, numbers), day sequence, message structure
+- Reserved IDs (content-creator, startup-founder, student) cannot be overwritten
+- Calculates totalMessages automatically
+
+**GET /api/dataset/upload**
+Response: { datasets: Dataset[] }
+- Returns only custom (uploaded) datasets
+
+**DELETE /api/dataset/upload**
+Request: { datasetId: string }
+Response: { deleted: boolean, datasetId: string }
+- Cannot delete built-in datasets
+
+### Dataset Registry Functions Added
+- addCustomDataset(dataset) - Add to in-memory registry
+- removeCustomDataset(datasetId) - Remove from registry
+- getCustomDatasets() - Get all custom datasets
+- isCustomDataset(datasetId) - Check if dataset is custom
+- isBuiltInDataset(datasetId) - Check if dataset is built-in
+- clearCustomDatasets() - Clear all custom datasets
+
+### Components Created
+
+**DatasetUpload**: Upload dialog component
+- Props: onUploadComplete, onUploadError, disabled, showInstructions
+- Shows JSON format example in dialog
+- File validation: .json extension, max 1MB size
+- Progress states: idle, reading, validating, uploading, success, error
+- Drag-and-drop style UI (click to select)
+
+### Codebase Patterns
+- Dataset API routes at src/app/api/dataset/
+- Custom datasets stored in-memory (lost on server restart)
+- Use Proxy for combined datasets registry to merge built-in + custom
+- Zod schema validation for complex nested JSON structures
+- Reserved IDs array for protecting built-in datasets
+
+### Gotchas
+- Custom datasets use in-memory storage - for persistence, implement database storage
+- Dataset ID validation: must be lowercase with hyphens and numbers only
+- Day numbers must start at 1 and be sequential (no gaps)
+- Each day must have at least one message
