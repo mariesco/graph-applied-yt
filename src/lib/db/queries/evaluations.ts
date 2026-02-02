@@ -338,6 +338,92 @@ export async function updateEvaluationRunMetrics(
 }
 
 /**
+ * Gets evaluation statistics for a run grouped by difficulty.
+ */
+export async function getEvaluationStatsByDifficulty(runId: string): Promise<
+  Array<{
+    difficulty: string;
+    total: number;
+    correct: number;
+    avgScore: number;
+  }>
+> {
+  const db = getDb();
+
+  const result = await db
+    .select({
+      difficulty: evaluations.difficulty,
+      total: sql<number>`count(*)::int`,
+      correct: sql<number>`sum(case when ${evaluations.isCorrect} then 1 else 0 end)::int`,
+      avgScore: sql<number>`avg(${evaluations.totalScore}::numeric)`,
+    })
+    .from(evaluations)
+    .where(
+      and(
+        eq(evaluations.runId, runId),
+        sql`${evaluations.difficulty} IS NOT NULL`
+      )
+    )
+    .groupBy(evaluations.difficulty);
+
+  return result.map((r) => ({
+    difficulty: r.difficulty ?? 'unknown',
+    total: r.total,
+    correct: r.correct,
+    avgScore: Number(r.avgScore) || 0,
+  }));
+}
+
+/**
+ * Gets detailed evaluation statistics for a run.
+ */
+export async function getEvaluationDetailedStats(runId: string): Promise<{
+  total: number;
+  correct: number;
+  accuracy: number;
+  avgPrecision: number;
+  avgCompleteness: number;
+  avgRelevance: number;
+  avgHallucination: number;
+  avgTotalScore: number;
+  totalTokens: number;
+  avgLatencyMs: number;
+}> {
+  const db = getDb();
+
+  const [result] = await db
+    .select({
+      total: sql<number>`count(*)::int`,
+      correct: sql<number>`sum(case when ${evaluations.isCorrect} then 1 else 0 end)::int`,
+      avgPrecision: sql<number>`avg(${evaluations.precisionScore}::numeric)`,
+      avgCompleteness: sql<number>`avg(${evaluations.completenessScore}::numeric)`,
+      avgRelevance: sql<number>`avg(${evaluations.relevanceScore}::numeric)`,
+      avgHallucination: sql<number>`avg(${evaluations.hallucinationScore}::numeric)`,
+      avgTotalScore: sql<number>`avg(${evaluations.totalScore}::numeric)`,
+      totalTokens: sql<number>`coalesce(sum(${evaluations.tokensUsed}), 0)::int`,
+      avgLatencyMs: sql<number>`coalesce(avg(${evaluations.latencyMs}), 0)::int`,
+    })
+    .from(evaluations)
+    .where(eq(evaluations.runId, runId));
+
+  const total = result?.total || 0;
+  const correct = result?.correct || 0;
+
+  return {
+    total,
+    correct,
+    accuracy: total > 0 ? (correct / total) * 100 : 0,
+    avgPrecision: Number(result?.avgPrecision) || 0,
+    avgCompleteness: Number(result?.avgCompleteness) || 0,
+    avgRelevance: Number(result?.avgRelevance) || 0,
+    avgHallucination: Number(result?.avgHallucination) || 0,
+    avgTotalScore: Number(result?.avgTotalScore) || 0,
+    totalTokens: result?.totalTokens || 0,
+    avgLatencyMs: result?.avgLatencyMs || 0,
+  };
+}
+
+/**
  * Deletes an evaluation run and all its evaluations.
  */
 export async function deleteEvaluationRun(id: string): Promise<boolean> {
