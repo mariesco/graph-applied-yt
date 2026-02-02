@@ -291,3 +291,38 @@ Response: { success: true, data: { extraction: ExtractionResult, graphUpdated: b
 - User is always represented as id "user" with type "Person"
 - Relations require both source and target entities to exist
 
+## Story 2.4 - 2026-02-02
+
+### Completed
+- Created GET /api/graph for retrieving full Knowledge Graph
+- Created GET /api/graph/context with format param (graph or text)
+- Created GET /api/graph/stats for node/relation counts by type
+- Created DELETE /api/graph/reset with confirmation and optional nodeType filter
+- All endpoints use existing graph query functions from @/lib/graph
+- Build and typecheck pass
+
+### API Endpoints Created
+
+**GET /api/graph**
+- Returns complete KnowledgeGraph with all nodes and relations
+- Used for visualization
+
+**GET /api/graph/context**
+Query params: userId (default: 'user'), depth (1-5, default: 2), format ('graph' | 'text')
+- format=graph: returns KnowledgeGraph subgraph around user
+- format=text: returns string formatted for LLM system prompts
+
+**GET /api/graph/stats**
+Returns: { totalNodes, totalRelations, nodesByType, relationsByType }
+
+**DELETE /api/graph/reset**
+Request: { confirm: boolean, nodeType?: NodeType }
+- confirm=true required to proceed
+- Optional nodeType for partial clear (e.g., only Technology nodes)
+
+### Codebase Patterns
+- Graph API routes in src/app/api/graph/
+- All use Zod for request/query validation
+- Reuse existing graph query functions from @/lib/graph
+- DELETE endpoints require explicit confirmation parameter
+

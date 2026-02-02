@@ -162,8 +162,8 @@
       ],
       "acceptance": "All graph endpoints return correct data shapes",
       "priority": 3,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created GET /api/graph (full graph), GET /api/graph/context (with format param for graph/text), GET /api/graph/stats (node/relation counts), DELETE /api/graph/reset (with confirm and optional nodeType). All endpoints use Zod validation and match ApiResponse types."
     },
     {
       "id": "2.5",
