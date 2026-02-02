@@ -326,3 +326,45 @@ Request: { confirm: boolean, nodeType?: NodeType }
 - Reuse existing graph query functions from @/lib/graph
 - DELETE endpoints require explicit confirmation parameter
 
+## Story 2.5 - 2026-02-02
+
+### Completed
+- Created POST /api/session for creating new sessions
+- Created GET /api/session for listing sessions with filters
+- Created GET /api/session/[id] for retrieving session with messages
+- Created DELETE /api/session/[id] for deleting sessions
+- Created GET /api/session/[id]/messages for session messages with filtering
+- Added 'session' to DebugCategory type
+- Build and typecheck pass
+
+### API Endpoints Created
+
+**POST /api/session**
+Request: { name, agentType, modelProvider, modelName, datasetId? }
+Response: { session: ConversationSession }
+
+**GET /api/session**
+Query params: agentType?, datasetId?, limit?
+Response: { sessions: ConversationSession[] }
+
+**GET /api/session/[id]**
+Response: { session: ConversationSession } (includes messages)
+
+**DELETE /api/session/[id]**
+Response: { deleted: boolean }
+
+**GET /api/session/[id]/messages**
+Query params: dayNumber?, limit?, recent?, includeStats?
+Response: { messages: Message[], stats?: MessageStats }
+
+### Codebase Patterns
+- Session API routes in src/app/api/session/
+- Zod v4 uses `message` property for enum error messages (not errorMap)
+- ConversationSession includes messages array for single session view
+- List views return empty messages array to reduce payload
+- includeStats=true option fetches token usage and latency metrics
+
+### Gotchas
+- Next.js 15+ uses Promise<> for route params (context.params)
+- Zod v4 API differs from v3 - use `message` instead of `errorMap` for enums
+
