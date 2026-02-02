@@ -54,5 +54,12 @@ export type {
   UseOllamaModelsReturn,
 } from './useOllamaModels';
 
+export { ThemeProvider, useTheme, useResolvedTheme, useThemeToggle } from './useTheme';
+export type {
+  Theme,
+  ResolvedTheme,
+  ThemeProviderProps,
+} from './useTheme';
+
 // Future hooks will be exported here:
 // export { useConfig } from './useConfig';

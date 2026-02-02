@@ -33,3 +33,6 @@ export type { TableProps, TableHeaderProps, TableBodyProps, TableRowProps, Table
 
 export { BarChart, ComparisonChart, ScoreDisplay } from './Chart';
 export type { BarChartProps, BarChartData, ComparisonChartProps, ScoreDisplayProps } from './Chart';
+
+export { ThemeToggle, ThemeDropdown } from './ThemeToggle';
+export type { ThemeToggleProps, ThemeToggleSize, ThemeToggleVariant, ThemeDropdownProps } from './ThemeToggle';

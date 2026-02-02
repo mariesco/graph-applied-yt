@@ -8,9 +8,9 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const variantStyles: Record<string, string> = {
-  default: 'bg-white border border-gray-200',
-  bordered: 'bg-white border-2 border-gray-300',
-  elevated: 'bg-white shadow-lg',
+  default: 'bg-white border border-gray-200 dark:bg-gray-800 dark:border-gray-700',
+  bordered: 'bg-white border-2 border-gray-300 dark:bg-gray-800 dark:border-gray-600',
+  elevated: 'bg-white shadow-lg dark:bg-gray-800 dark:shadow-gray-900/50',
 };
 
 const paddingStyles: Record<string, string> = {
@@ -42,7 +42,7 @@ export type CardHeaderProps = HTMLAttributes<HTMLDivElement>;
 
 export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(
   ({ className = '', children, ...props }, ref) => (
-    <div ref={ref} className={`pb-4 border-b border-gray-200 ${className}`} {...props}>
+    <div ref={ref} className={`pb-4 border-b border-gray-200 dark:border-gray-700 ${className}`} {...props}>
       {children}
     </div>
   )
@@ -54,7 +54,7 @@ export type CardTitleProps = HTMLAttributes<HTMLHeadingElement>;
 
 export const CardTitle = forwardRef<HTMLHeadingElement, CardTitleProps>(
   ({ className = '', children, ...props }, ref) => (
-    <h3 ref={ref} className={`text-lg font-semibold text-gray-900 ${className}`} {...props}>
+    <h3 ref={ref} className={`text-lg font-semibold text-gray-900 dark:text-gray-100 ${className}`} {...props}>
       {children}
     </h3>
   )
@@ -78,7 +78,7 @@ export type CardFooterProps = HTMLAttributes<HTMLDivElement>;
 
 export const CardFooter = forwardRef<HTMLDivElement, CardFooterProps>(
   ({ className = '', children, ...props }, ref) => (
-    <div ref={ref} className={`pt-4 border-t border-gray-200 ${className}`} {...props}>
+    <div ref={ref} className={`pt-4 border-t border-gray-200 dark:border-gray-700 ${className}`} {...props}>
       {children}
     </div>
   )
