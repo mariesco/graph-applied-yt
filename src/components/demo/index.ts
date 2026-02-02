@@ -7,3 +7,4 @@ export { SimulationControls, type SimulationControlsProps } from './SimulationCo
 export { DayIndicator, type DayIndicatorProps } from './DayIndicator';
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export { SpeedControl, type SpeedControlProps } from './SpeedControl';
+export { DatasetSelector, type DatasetSelectorProps } from './DatasetSelector';
