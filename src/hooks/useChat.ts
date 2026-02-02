@@ -18,12 +18,16 @@ export interface UseChatOptions {
   onMessageSent?: (message: Message) => void;
   /** Callback when a response is received */
   onResponseReceived?: (message: Message) => void;
+  /** Callback when streaming text is received (token by token) */
+  onStreamingText?: (text: string, delta: string) => void;
   /** Callback on error */
   onError?: (error: Error) => void;
   /** User ID for KG context (only for with_kg agent) */
   userId?: string;
   /** Context depth for KG queries (only for with_kg agent) */
   contextDepth?: number;
+  /** Enable streaming mode for responses */
+  enableStreaming?: boolean;
 }
 
 export interface UseChatState {
@@ -33,6 +37,10 @@ export interface UseChatState {
   isLoading: boolean;
   /** Whether the LLM is generating a response (typing indicator) */
   isTyping: boolean;
+  /** Whether the LLM is currently streaming a response */
+  isStreaming: boolean;
+  /** Current streaming text (updated as tokens arrive) */
+  streamingText: string;
   /** Current error if any */
   error: Error | null;
   /** Current session */
@@ -48,6 +56,8 @@ export interface UseChatState {
 export interface UseChatActions {
   /** Send a message to the chat */
   sendMessage: (content: string, dayNumber?: number, messageIndex?: number) => Promise<Message | null>;
+  /** Send a message with streaming response */
+  sendMessageStreaming: (content: string, dayNumber?: number, messageIndex?: number) => Promise<Message | null>;
   /** Add a message directly to the chat (for local display) */
   addMessage: (message: Message) => void;
   /** Clear all messages */
@@ -60,6 +70,8 @@ export interface UseChatActions {
   createSession: (name: string, datasetId?: string) => Promise<ConversationSession | null>;
   /** Clear error */
   clearError: () => void;
+  /** Cancel current streaming response */
+  cancelStreaming: () => void;
 }
 
 export type UseChatReturn = UseChatState & UseChatActions;
@@ -96,20 +108,25 @@ export function useChat(options: UseChatOptions): UseChatReturn {
     modelName = 'llama3.2:8b',
     onMessageSent,
     onResponseReceived,
+    onStreamingText,
     onError,
     userId = 'user',
     contextDepth = 2,
+    enableStreaming = false,
   } = options;
 
   // State
   const [messages, setMessages] = useState<Message[]>(initialSession?.messages ?? []);
   const [isLoading, setIsLoading] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [streamingText, setStreamingText] = useState('');
   const [error, setError] = useState<Error | null>(null);
   const [session, setSession] = useState<ConversationSession | null>(initialSession);
 
-  // Refs for tracking metrics
+  // Refs for tracking metrics and abort control
   const latenciesRef = useRef<number[]>([]);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   // Computed values
   const totalTokens = messages.reduce((sum, m) => sum + (m.tokensUsed ?? 0), 0);
@@ -282,13 +299,188 @@ export function useChat(options: UseChatOptions): UseChatReturn {
    * Reset the entire chat state
    */
   const reset = useCallback(() => {
+    // Cancel any ongoing streaming
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+    }
     setMessages([]);
     setIsLoading(false);
     setIsTyping(false);
+    setIsStreaming(false);
+    setStreamingText('');
     setError(null);
     setSession(null);
     latenciesRef.current = [];
   }, []);
+
+  /**
+   * Cancel current streaming response
+   */
+  const cancelStreaming = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+      setIsStreaming(false);
+      setIsTyping(false);
+      setIsLoading(false);
+    }
+  }, []);
+
+  /**
+   * Send a message with streaming response
+   */
+  const sendMessageStreaming = useCallback(
+    async (
+      content: string,
+      dayNumber?: number,
+      messageIndex?: number
+    ): Promise<Message | null> => {
+      if (!session) {
+        const error = new Error('No session available. Create a session first.');
+        setError(error);
+        onError?.(error);
+        return null;
+      }
+
+      if (!content.trim()) {
+        return null;
+      }
+
+      // Cancel any existing streaming
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
+      abortControllerRef.current = new AbortController();
+
+      setIsLoading(true);
+      setIsTyping(true);
+      setIsStreaming(true);
+      setStreamingText('');
+      setError(null);
+
+      // Create optimistic user message for immediate display
+      const userMessage: Message = {
+        id: crypto.randomUUID(),
+        sessionId: session.id,
+        role: 'user',
+        content: content.trim(),
+        dayNumber,
+        messageIndex,
+        createdAt: new Date(),
+      };
+
+      // Add user message immediately
+      setMessages((prev) => [...prev, userMessage]);
+      onMessageSent?.(userMessage);
+
+      try {
+        // Determine streaming endpoint based on agent type
+        const endpoint =
+          agentType === 'no_memory' ? '/api/chat/no-memory/stream' : '/api/chat/with-kg/stream';
+
+        // Build request body
+        const body: Record<string, unknown> = {
+          sessionId: session.id,
+          message: content.trim(),
+        };
+
+        if (dayNumber !== undefined) {
+          body.dayNumber = dayNumber;
+        }
+        if (messageIndex !== undefined) {
+          body.messageIndex = messageIndex;
+        }
+
+        // Add KG-specific options
+        if (agentType === 'with_kg') {
+          body.userId = userId;
+          body.contextDepth = contextDepth;
+        }
+
+        const startTime = performance.now();
+
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: abortControllerRef.current.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        if (!response.body) {
+          throw new Error('No response body');
+        }
+
+        // Read streaming response
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let accumulatedText = '';
+
+        while (true) {
+          const { done, value } = await reader.read();
+
+          if (done) {
+            break;
+          }
+
+          const chunk = decoder.decode(value, { stream: true });
+          accumulatedText += chunk;
+
+          // Update streaming text state
+          setStreamingText(accumulatedText);
+
+          // Call streaming callback
+          onStreamingText?.(accumulatedText, chunk);
+        }
+
+        const latency = Math.round(performance.now() - startTime);
+        latenciesRef.current.push(latency);
+
+        // Create final assistant message
+        const assistantMessage: Message = {
+          id: crypto.randomUUID(),
+          sessionId: session.id,
+          role: 'assistant',
+          content: accumulatedText,
+          latencyMs: latency,
+          dayNumber,
+          messageIndex,
+          createdAt: new Date(),
+        };
+
+        // Add assistant message
+        setMessages((prev) => [...prev, assistantMessage]);
+        onResponseReceived?.(assistantMessage);
+
+        return assistantMessage;
+      } catch (err) {
+        // Ignore abort errors
+        if (err instanceof Error && err.name === 'AbortError') {
+          return null;
+        }
+
+        const error = err instanceof Error ? err : new Error('Failed to send message');
+        setError(error);
+        onError?.(error);
+
+        // Remove the optimistic user message on error
+        setMessages((prev) => prev.filter((m) => m.id !== userMessage.id));
+
+        return null;
+      } finally {
+        setIsLoading(false);
+        setIsTyping(false);
+        setIsStreaming(false);
+        setStreamingText('');
+        abortControllerRef.current = null;
+      }
+    },
+    [session, agentType, userId, contextDepth, onMessageSent, onResponseReceived, onStreamingText, onError]
+  );
 
   /**
    * Clear current error
@@ -315,6 +507,8 @@ export function useChat(options: UseChatOptions): UseChatReturn {
     messages,
     isLoading,
     isTyping,
+    isStreaming,
+    streamingText,
     error,
     session,
     totalTokens,
@@ -323,12 +517,14 @@ export function useChat(options: UseChatOptions): UseChatReturn {
 
     // Actions
     sendMessage,
+    sendMessageStreaming,
     addMessage,
     clearMessages,
     reset,
     setSession: setSessionExternal,
     createSession,
     clearError,
+    cancelStreaming,
   };
 }
 

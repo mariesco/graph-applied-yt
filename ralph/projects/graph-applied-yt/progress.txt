@@ -1950,3 +1950,46 @@ Response: { deleted: boolean, datasetId: string }
 - Tests should be resilient to empty states (no data in database)
 - Use --legacy-peer-deps for @playwright/test installation due to zod version conflict
 - Canvas-based graph visualization requires waitForTimeout before interactions
+
+## Story 8.4 - 2026-02-02
+
+### Completed
+- Created scripts/validate-all-features.ts with comprehensive system validation
+- Created full README.md with setup instructions and API documentation
+- Added npm script: validate:all
+
+### Validation Script Features
+- Tests infrastructure: Ollama connectivity, database connection, app health
+- Tests datasets: list and details verification
+- Tests sessions: create and list operations
+- Tests knowledge graph: stats, extraction, context
+- Tests chat APIs: no-memory and with-KG endpoints
+- Tests evaluation: question scoring
+- Tests configuration: GET endpoint
+- Tests UI pages: landing, demo, evaluation, graph, settings
+- Generates detailed report with pass/fail per category
+
+### README Documentation
+- Quick start guide with 6-step installation
+- Full project structure overview
+- All 24+ API endpoints documented with request/response examples
+- Environment variables reference (required, AI providers, configuration, feature flags)
+- NPM scripts reference (18 scripts)
+- Keyboard shortcuts for demo page
+- Built-in datasets description
+- Custom dataset JSON format
+- Evaluation questions structure
+- Docker setup instructions
+- Recording mode description
+- Troubleshooting guide
+
+### Codebase Patterns
+- Validation script at scripts/validate-all-features.ts
+- Uses same test utility pattern as test-ollama.ts
+- Tests organized by category with summary report
+- README follows standard structure with quick start, API reference, configuration
+
+### Gotchas
+- validate:all requires dev server running (npm run dev)
+- Chat tests create their own sessions for isolation
+- Infrastructure tests run first and gate subsequent tests

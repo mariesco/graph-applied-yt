@@ -1,11 +1,72 @@
 {
-    "state": "CLOSED",
-    "no_progress_count": 0,
-    "same_error_count": 0,
-    "last_error": "",
-    "last_files_changed": 0,
-    "last_output_length": 0,
-    "history": [],
-    "opened_at": null,
-    "opened_reason": null
+  "state": "CLOSED",
+  "no_progress_count": 0,
+  "same_error_count": 0,
+  "last_error": "",
+  "last_files_changed": 8,
+  "last_output_length": 1824,
+  "history": [
+    {
+      "loop": 116,
+      "timestamp": "2026-02-02T16:07:21Z",
+      "files_changed": 3,
+      "output_length": 347
+    },
+    {
+      "loop": 117,
+      "timestamp": "2026-02-02T16:13:03Z",
+      "files_changed": 10,
+      "output_length": 1510
+    },
+    {
+      "loop": 118,
+      "timestamp": "2026-02-02T16:20:26Z",
+      "files_changed": 8,
+      "output_length": 1870
+    },
+    {
+      "loop": 119,
+      "timestamp": "2026-02-02T16:24:43Z",
+      "files_changed": 3,
+      "output_length": 1626
+    },
+    {
+      "loop": 120,
+      "timestamp": "2026-02-02T16:29:54Z",
+      "files_changed": 6,
+      "output_length": 350
+    },
+    {
+      "loop": 121,
+      "timestamp": "2026-02-02T16:37:01Z",
+      "files_changed": 6,
+      "output_length": 1941
+    },
+    {
+      "loop": 122,
+      "timestamp": "2026-02-02T16:41:35Z",
+      "files_changed": 4,
+      "output_length": 323
+    },
+    {
+      "loop": 123,
+      "timestamp": "2026-02-02T16:45:50Z",
+      "files_changed": 6,
+      "output_length": 1546
+    },
+    {
+      "loop": 124,
+      "timestamp": "2026-02-02T16:52:28Z",
+      "files_changed": 14,
+      "output_length": 806
+    },
+    {
+      "loop": 125,
+      "timestamp": "2026-02-02T16:56:53Z",
+      "files_changed": 8,
+      "output_length": 1824
+    }
+  ],
+  "opened_at": null,
+  "opened_reason": null
 }
