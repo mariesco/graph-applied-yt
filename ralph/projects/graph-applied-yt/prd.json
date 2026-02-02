@@ -590,8 +590,8 @@
       ],
       "acceptance": "Chat responses stream token by token in the UI",
       "priority": 4,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created src/lib/ai/streaming.ts with streaming helpers. Added POST /api/chat/no-memory/stream and POST /api/chat/with-kg/stream endpoints. Uses AI SDK v6 streamText with toTextStreamResponse. Stores messages via onFinish callback."
     },
     {
       "id": "2.9",

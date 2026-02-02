@@ -863,3 +863,48 @@ const {
 - Must wait for processCurrentMessage before advanceToNextMessage
 - Speed changes require restarting the interval with new timing
 - Sessions are initialized when dataset changes via useEffect
+
+## Story 2.8 - 2026-02-02
+
+### Completed
+- Created src/lib/ai/streaming.ts with streaming helper functions
+- Created POST /api/chat/no-memory/stream streaming endpoint
+- Created POST /api/chat/with-kg/stream streaming endpoint
+- Exported streaming functions from @/lib/ai
+- Build and typecheck pass
+
+### Streaming Functions Available
+- generateStreamingChatResponse() - Core streaming function with callbacks
+- streamNoMemoryResponse() - Convenience for no-memory agent streaming
+- streamWithKGResponse() - Convenience for with-KG agent streaming
+- createStreamingResponse() - Create SSE Response from stream
+- parseStreamedTokens() - Async generator to parse SSE stream
+- collectStreamedText() - Collect all tokens into single string
+
+### API Endpoints Created
+
+**POST /api/chat/no-memory/stream**
+- Same request body as non-streaming endpoint
+- Returns text/event-stream SSE response
+- Stores user message before streaming, assistant message after completion
+- Uses onFinish callback to persist assistant message with metrics
+
+**POST /api/chat/with-kg/stream**
+- Same request body as non-streaming endpoint (includes userId, contextDepth)
+- Fetches graph context before streaming
+- Returns text/event-stream SSE response
+- Uses onFinish callback to persist assistant message with metrics
+
+### Codebase Patterns
+- Streaming endpoints at /api/chat/[agent-type]/stream/route.ts
+- AI SDK v6 uses maxOutputTokens (not maxTokens) in streamText options
+- AI SDK v6 text-delta chunks have `text` property (not `textDelta`)
+- Use toTextStreamResponse() for streaming (not toDataStreamResponse)
+- onFinish callback receives { text, usage } for persistence
+- Add X-Accel-Buffering: 'no' header to disable nginx buffering
+
+### Gotchas
+- AI SDK v6 API differs from v3 - check TypeScript definitions for correct property names
+- streamText returns a promise that resolves to StreamTextResult
+- The onFinish callback runs async, errors there won't affect response
+- Cast model to LanguageModel type for SDK compatibility

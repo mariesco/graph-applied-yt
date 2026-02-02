@@ -47,3 +47,14 @@ export {
 } from './prompts/extraction';
 
 export type { ExtractionLLMResponse } from './prompts/extraction';
+
+export {
+  generateStreamingChatResponse,
+  streamNoMemoryResponse,
+  streamWithKGResponse,
+  createStreamingResponse,
+  parseStreamedTokens,
+  collectStreamedText,
+} from './streaming';
+
+export type { StreamingChatOptions, StreamingChatResult } from './streaming';
