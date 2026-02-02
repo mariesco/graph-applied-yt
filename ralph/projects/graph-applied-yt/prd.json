@@ -635,8 +635,8 @@
       ],
       "acceptance": "Graph shows legend and tooltips provide node information",
       "priority": 6,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. GraphLegend was already created in Story 3.4 with collapsible toggle. Created NodeTooltip component with: fixed positioning for hover display, node color indicators, type badge, property display with formatting, and node ID footer. Added useNodeTooltip hook for managing tooltip show/hide delays. Both components exported from @/components/graph."
     },
     {
       "id": "4.4",

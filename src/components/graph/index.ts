@@ -22,3 +22,6 @@ export type { NodeDetailsProps } from './NodeDetails';
 
 export { GraphLegend } from './GraphLegend';
 export type { GraphLegendProps } from './GraphLegend';
+
+export { NodeTooltip, useNodeTooltip } from './NodeTooltip';
+export type { NodeTooltipProps, UseNodeTooltipOptions } from './NodeTooltip';

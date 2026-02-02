@@ -972,3 +972,31 @@ Response: { success: true, data: { rows: Record[], rowCount: number, executionTi
 ### Gotchas
 - Don't show typing indicator while streaming - cursor is enough visual feedback
 - useChat hook provides all streaming state needed for ChatWindow integration
+
+## Story 3.9 - 2026-02-02
+
+### Completed
+- GraphLegend was already created in Story 3.4 with collapsible toggle visibility
+- Created NodeTooltip component for showing node details on hover
+- Both components exported from @/components/graph
+
+### NodeTooltip Features
+- Fixed positioning for hover placement near mouse cursor
+- Placement options: top, bottom, left, right, auto
+- Node color indicator dot and left border accent
+- Type badge with dynamic color styling
+- Property display with automatic formatting (camelCase to Title Case)
+- Excludes internal properties (id, type, x, y, etc.)
+- Shows node ID in footer
+- useNodeTooltip hook for managing show/hide delays
+
+### Codebase Patterns
+- Graph tooltip components follow same patterns as UI components (forwardRef, 'use client')
+- Use CSS-in-JS style prop for dynamic colors from NODE_COLORS
+- Property formatting utilities: formatPropertyValue, formatPropertyKey
+- Tooltip uses role="tooltip" for accessibility
+
+### Gotchas
+- NodeTooltip expects position prop with screen coordinates (not graph coordinates)
+- GraphCanvas's onNodeHover provides the node but not the mouse position
+- Parent component must track mouse position separately and pass to NodeTooltip
