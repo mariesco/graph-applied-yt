@@ -474,8 +474,8 @@
       ],
       "acceptance": "Graph page shows full interactive visualization",
       "priority": 8,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created full-screen graph page at /graph with dark theme, fullscreen toggle, NodeTypeFilter for filtering by node type, refresh/reset controls, NodeDetails panel for selected nodes, GraphStats sidebar, auto-refresh every 30 seconds, and empty state with link to demo."
     },
     {
       "id": "7.1",
@@ -680,8 +680,8 @@
       ],
       "acceptance": "Validation mode runs all features with Ollama local models",
       "priority": 7,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. VALIDATION_MODE handling already existed in config forcing Ollama. Added validationLog(), getValidationConfig(), isValidationMode() helpers. Added 'validation' debug category. Created comprehensive scripts/test-ollama.ts with 6 tests: connectivity, model availability, chat completion, entity extraction, evaluation scoring, streaming. Added npm scripts: test:ollama, validate. Created tsconfig.scripts.json for script compilation."
     },
     {
       "id": "7.4",

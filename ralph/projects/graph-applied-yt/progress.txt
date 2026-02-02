@@ -1396,3 +1396,72 @@ const {
 - Questions for startup-founder and student datasets were created BEFORE the actual datasets exist (Story 7.3)
 - This allows the evaluation system to work once datasets are implemented
 - Complex questions (requiresInference: true) are designed to test agent's ability to connect multiple facts
+
+## Story 6.3 - 2026-02-02
+
+### Completed
+- Created full-screen graph page at src/app/graph/page.tsx
+- Dark theme with gray-900 background for better graph visualization
+- Fullscreen toggle using document.requestFullscreen API
+- NodeTypeFilter component for filtering graph nodes by type (checkbox toggles)
+- Refresh/reset controls in header with confirmation dialog for reset
+- NodeDetails panel showing selected node information in bottom-right
+- GraphStats sidebar visible when filters panel is open
+- Auto-refresh graph data every 30 seconds
+- Empty state with informative message and link to demo
+- Error handling with dismissible notification card
+- Uses useGraph hook for state management
+
+### Graph Page Features
+- Header: back navigation, node/relation counts, filter toggle, refresh, reset, fullscreen buttons
+- Sidebar (when filters open): NodeTypeFilter checkboxes, GraphStats card
+- Main area: GraphVisualization with full width/height
+- NodeDetails panel: shows on node selection, closable
+- Reset dialog: confirmation before clearing all graph data
+
+### Codebase Patterns
+- Graph page at /graph route
+- Uses dynamic import with ssr: false for GraphVisualization (same as demo page)
+- Dark theme styling uses bg-gray-800, bg-gray-900, border-gray-700 classes
+- Fullscreen API handled via document.fullscreenElement and requestFullscreen
+- Node type filtering done client-side by filtering graph.nodes and graph.relations
+- Dialog component used for reset confirmation
+
+### Gotchas
+- No remote configured for repo - commits are local only
+- Dimensions calculated from container ref, must account for header height (60px)
+- Sidebar width is fixed at 256px (w-64)
+- Filter state (enabledNodeTypes) initialized from graph data on first load
+
+## Story 6.4 - 2026-02-02
+
+### Completed
+- Enhanced debug logging to support validation mode with automatic logging
+- Added validationLog() function for validation-specific messages
+- Added getValidationConfig() to retrieve validation mode settings
+- Added isValidationMode() helper for quick mode checks
+- Added 'validation' debug category to DebugCategory type
+- Created comprehensive scripts/test-ollama.ts with 6 validation tests
+- Added npm scripts: test:ollama, validate
+- Created tsconfig.scripts.json for script TypeScript compilation
+- Installed ts-node and dotenv dev dependencies
+
+### Validation Script Tests
+1. Ollama Server Connectivity - checks server responds
+2. Required Model Availability - checks validation model exists
+3. Basic Chat Completion - tests simple chat response
+4. Entity Extraction Capability - tests JSON extraction
+5. Evaluation/Scoring Capability - tests judge-style evaluation
+6. Streaming Response - tests streaming token delivery
+
+### Codebase Patterns
+- Scripts use separate tsconfig.scripts.json with CommonJS module format
+- Validation mode in config already forces all AI through Ollama
+- debugLog() now logs all categories when validationMode=true
+- validation prefix changes from [DEBUG:X] to [VALIDATION:X] when in validation mode
+- Use `npx ts-node --project tsconfig.scripts.json scripts/test-ollama.ts` to run scripts
+
+### Gotchas
+- ts-node needs CommonJS module setting for scripts (not ESM like Next.js)
+- dotenv package required for loading .env files in scripts
+- ollama-ai-provider has peer dependency conflict - use --legacy-peer-deps

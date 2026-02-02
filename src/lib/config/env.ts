@@ -339,25 +339,73 @@ export function getAppConfig(): AppConfig {
 
 // ============ Debug Logging ============
 
-export type DebugCategory = 'extraction' | 'graph' | 'general' | 'chat' | 'session' | 'dataset' | 'evaluation';
+export type DebugCategory = 'extraction' | 'graph' | 'general' | 'chat' | 'session' | 'dataset' | 'evaluation' | 'validation';
 
 /**
  * Logs a debug message if debug mode is enabled.
+ * In validation mode, extra logging is always enabled.
  */
 export function debugLog(category: DebugCategory, message: string, data?: unknown): void {
   const flags = getFeatureFlags();
 
+  // In validation mode, enable extra logging for all categories
   const shouldLog =
     flags.debugMode ||
+    flags.validationMode || // Validation mode enables extra logging
     (category === 'extraction' && flags.debugExtraction) ||
     (category === 'graph' && flags.debugGraphQueries);
 
   if (shouldLog) {
-    const prefix = `[DEBUG:${category.toUpperCase()}]`;
+    const prefix = flags.validationMode
+      ? `[VALIDATION:${category.toUpperCase()}]`
+      : `[DEBUG:${category.toUpperCase()}]`;
     if (data !== undefined) {
       console.log(prefix, message, data);
     } else {
       console.log(prefix, message);
     }
   }
+}
+
+/**
+ * Logs a validation mode-specific message.
+ * Only logs when validation mode is enabled.
+ */
+export function validationLog(message: string, data?: unknown): void {
+  const flags = getFeatureFlags();
+
+  if (flags.validationMode) {
+    const prefix = '[VALIDATION]';
+    if (data !== undefined) {
+      console.log(prefix, message, data);
+    } else {
+      console.log(prefix, message);
+    }
+  }
+}
+
+/**
+ * Returns validation mode configuration.
+ */
+export function getValidationConfig(): {
+  enabled: boolean;
+  provider: AIProvider;
+  model: string;
+  baseUrl: string;
+} {
+  const env = getEnv();
+
+  return {
+    enabled: env.VALIDATION_MODE,
+    provider: 'ollama', // Always Ollama in validation mode
+    model: env.VALIDATION_MODEL || env.AI_MODEL,
+    baseUrl: env.OLLAMA_BASE_URL,
+  };
+}
+
+/**
+ * Checks if validation mode is enabled.
+ */
+export function isValidationMode(): boolean {
+  return getEnv().VALIDATION_MODE;
 }

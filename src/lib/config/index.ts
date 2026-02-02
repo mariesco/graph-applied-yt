@@ -24,4 +24,9 @@ export {
   type AppConfig,
   // Debug Logging
   debugLog,
+  // Validation Mode
+  validationLog,
+  getValidationConfig,
+  isValidationMode,
+  type DebugCategory,
 } from './env';
