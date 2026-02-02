@@ -3,10 +3,14 @@
 
 import type { Dataset, DatasetDay, DatasetMessage } from '@/lib/types';
 import { contentCreatorDataset } from './content-creator';
+import { startupFounderDataset } from './startup-founder';
+import { studentDataset } from './student';
 
 // Registry of all available datasets
 export const datasets: Record<string, Dataset> = {
   'content-creator': contentCreatorDataset,
+  'startup-founder': startupFounderDataset,
+  'student': studentDataset,
 };
 
 // List of all dataset IDs
@@ -183,4 +187,4 @@ export function calculateDatasetProgress(
 }
 
 // Re-export individual datasets
-export { contentCreatorDataset };
+export { contentCreatorDataset, startupFounderDataset, studentDataset };
