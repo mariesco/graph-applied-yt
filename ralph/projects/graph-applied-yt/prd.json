@@ -445,8 +445,8 @@
       ],
       "acceptance": "Can change AI provider and model at runtime",
       "priority": 7,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created ProviderSelector (5 providers), ModelSelector (with provider-specific models and Ollama detection), OllamaStatus (connection status and available models), ConfigPanel (combines all with save/reset). Settings page at /settings with system status sidebar and quick links."
     },
     {
       "id": "6.2",
@@ -459,8 +459,8 @@
       ],
       "acceptance": "Landing page provides clear entry points",
       "priority": 8,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created comprehensive landing page with hero section, feature grid, navigation cards (Demo highlighted as primary), SystemStatus component with auto-refresh health checks, How It Works guide, and tech stack badges. Updated layout metadata."
     },
     {
       "id": "6.3",

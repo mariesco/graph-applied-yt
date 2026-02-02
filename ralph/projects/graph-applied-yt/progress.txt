@@ -1276,3 +1276,82 @@ const {
 - Run history displays truncated run ID when name is null
 - Questions data (Story 5.6) not yet implemented - runs work without questions
 
+## Story 6.1 - 2026-02-02
+
+### Completed
+- Created ProviderSelector component in src/components/settings/ProviderSelector.tsx
+- Created ModelSelector component in src/components/settings/ModelSelector.tsx
+- Created OllamaStatus component in src/components/settings/OllamaStatus.tsx
+- Created ConfigPanel component in src/components/settings/ConfigPanel.tsx
+- Created settings page at src/app/settings/page.tsx
+- Created index.ts barrel export for settings components
+- TypeScript compiles, lint passes, build succeeds
+
+### Components Created
+
+**ProviderSelector**: AI provider dropdown
+- Props: value, onChange, label, description, disabled, size, showDescription
+- Shows provider descriptions (local/cloud, API key requirements)
+- Supports all 5 providers: ollama, openai, anthropic, google, groq
+
+**ModelSelector**: Model selection dropdown
+- Props: provider, value, onChange, label, ollamaModels, allowCustom
+- Provider-specific model lists built-in
+- Uses actual Ollama models when available via ollamaModels prop
+- Supports custom models with allowCustom flag
+
+**OllamaStatus**: Local model status indicator
+- Props: showModels, autoRefresh, refreshInterval, compact, onStatusChange
+- Compact mode: single badge with status
+- Full mode: detailed status card with model list
+- Auto-refresh support with configurable interval
+- Shows helpful commands when offline or no models found
+
+**ConfigPanel**: Main settings panel
+- Props: onSave, onReset, showOllamaStatus, readOnly
+- Combines three model configs: chat, extraction, evaluation
+- Fetches/saves to /api/config endpoints
+- Change detection with revert support
+- Reset to defaults functionality
+
+### Codebase Patterns
+- Settings components at @/components/settings
+- Follow same patterns as UI components (forwardRef, 'use client')
+- Use useCallback for async functions used in useEffect dependencies
+- Select component onChange receives event, extract value with e.target.value
+- ConfigPanel uses in-memory config overrides via /api/config PUT endpoint
+
+### Gotchas
+- No remote configured for this repo - commits are local only
+- useCallback needed for async functions referenced in useEffect to avoid lint warnings
+- Model selector shows warning when Ollama has no models pulled
+
+## Story 6.2 - 2026-02-02
+
+### Completed
+- Created landing page at src/app/page.tsx with comprehensive project overview
+- Added navigation cards linking to /demo, /evaluation, /graph, /settings
+- Implemented SystemStatus component showing real-time health check status
+- Added hero section with primary CTAs (Launch Demo, Run Evaluation)
+- Added features grid showing key capabilities
+- Added "How It Works" 3-step guide
+- Added tech stack badges
+- Updated layout metadata with proper title, description, and keywords
+- Build and typecheck pass
+
+### Landing Page Features
+- Hero section with project tagline and primary CTAs
+- Feature cards: Split-View Comparison, Real-Time Graph, Multi-Provider Support, Quantitative Evaluation
+- Navigation cards with primary highlight for Demo
+- System status sidebar with health check integration
+- "How It Works" 3-step guide
+- Tech stack footer with badges
+- Auto-refresh health status every 30 seconds
+
+### Codebase Patterns
+- Landing page is a client component ('use client') for health check state
+- Uses existing UI components: Card, Badge, Button from @/components/ui
+- StatusIndicator uses color-coded dots for health status
+- Navigation uses Next.js Link component for client-side routing
+- Health status refreshes automatically with setInterval in useEffect
+
