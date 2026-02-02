@@ -341,8 +341,8 @@
       ],
       "acceptance": "Hook syncs graph data with backend",
       "priority": 4,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created useGraph hook in src/hooks/useGraph.ts with full graph state management. Features: graph state (KnowledgeGraph), stats state (GraphStats), fetchGraph/refreshGraph to fetch from /api/graph, resetGraph with optional nodeType for partial resets, auto-refresh interval support, selectedNode state for UI interaction, loading/error states, lastFetchedAt tracking. Exported from hooks index. Build and typecheck pass."
     },
     {
       "id": "4.3",

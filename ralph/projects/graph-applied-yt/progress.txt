@@ -775,3 +775,43 @@ const {
 - Session must exist before sending messages - use createSession first
 - Both no-memory and with-kg endpoints use same interface but different URLs
 - KG agent requires userId and contextDepth for graph context lookup
+
+## Story 4.2 - 2026-02-02
+
+### Completed
+- Created useGraph hook in src/hooks/useGraph.ts
+- Exported from hooks index file
+- Build and typecheck pass
+
+### Hook Features
+- **State Management**: graph (KnowledgeGraph), stats (GraphStats), selectedNode
+- **Loading States**: isLoading (initial load), isRefreshing (subsequent refreshes)
+- **Error Handling**: error state, clearError action
+- **Auto-Refresh**: Optional interval-based automatic refresh
+- **Selective Reset**: Can reset entire graph or just nodes of a specific type
+
+### useGraph API
+```typescript
+const {
+  // State
+  graph, stats, isLoading, isRefreshing, error, lastFetchedAt, selectedNode,
+  // Actions
+  fetchGraph, refreshGraph, fetchStats, resetGraph, setSelectedNode, clearError,
+} = useGraph({
+  fetchOnMount: true,
+  autoRefreshInterval: 5000, // 0 = disabled
+  onGraphUpdated, onError,
+});
+```
+
+### Codebase Patterns
+- Use mountedRef to prevent state updates after unmount
+- Separate isLoading (initial) from isRefreshing (subsequent) for better UX
+- Auto-refresh uses setInterval with cleanup in useEffect return
+- resetGraph supports optional nodeType parameter for partial resets
+- Empty graph/stats constants defined outside hook to avoid recreating objects
+
+### Gotchas
+- resetGraph requires confirm: true in the API call
+- Partial reset filters local state immediately, then refetches stats
+- Selected node is cleared if its type was reset

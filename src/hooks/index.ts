@@ -9,8 +9,15 @@ export type {
   UseChatReturn,
 } from './useChat';
 
+export { useGraph } from './useGraph';
+export type {
+  UseGraphOptions,
+  UseGraphState,
+  UseGraphActions,
+  UseGraphReturn,
+} from './useGraph';
+
 // Future hooks will be exported here:
-// export { useGraph } from './useGraph';
 // export { useSimulation } from './useSimulation';
 // export { useEvaluation } from './useEvaluation';
 // export { useConfig } from './useConfig';
