@@ -23,3 +23,22 @@ Created: 2026-02-02 08:39:37
 - ESLint config uses flat config format (eslint.config.mjs)
 - Prettier config at .prettierrc
 
+## Story 1.2 - 2026-02-02
+
+### Completed
+- Created docker-compose.yml with PostgreSQL and Ollama services
+- Created Dockerfile.postgres-age for PostgreSQL 16 with Apache AGE 1.5.0
+- Created init SQL script (01-init-age.sql) that sets up AGE extension and all tables
+- Verified docker compose up creates working PostgreSQL with AGE extension
+
+### Technical Decisions
+- Using POSTGRES_PORT env var (default 5433) to allow configurable external port
+- Apache AGE 1.5.0 branch release/PG16/1.5.0 for PostgreSQL 16 compatibility
+- Init script creates tables in public schema (not ag_catalog)
+- Added ca-certificates to Dockerfile to fix SSL issues in Docker build
+
+### Gotchas
+- AGE requires LOAD 'age' and SET search_path to include ag_catalog before using Cypher
+- SET search_path affects which schema tables are created in
+- Local PostgreSQL often runs on 5432, use different port for Docker
+

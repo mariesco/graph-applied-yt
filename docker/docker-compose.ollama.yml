@@ -1,0 +1,27 @@
+# Standalone Docker Compose for Ollama
+# Use this if you want to run Ollama separately from PostgreSQL
+# Or if you already have PostgreSQL running locally
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: memory-agents-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    restart: unless-stopped
+    # GPU support (uncomment for NVIDIA GPU)
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+volumes:
+  ollama_data:
+    driver: local
