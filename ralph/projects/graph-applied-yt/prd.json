@@ -488,8 +488,8 @@
       ],
       "acceptance": "Graph updates are visually smooth at 60fps",
       "priority": 8,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Enhanced GraphCanvas with animation system: tracks new/updated nodes and links, implements scale+fade appearing animation for new nodes with expanding ring effect, implements animated link drawing from source to target with arrow fade-in, implements pulse effect for updated nodes. Uses requestAnimationFrame at 60fps with ease-out cubic easing. Added enableAnimations prop (default true). Animation duration 800ms."
     },
     {
       "id": "7.2",
@@ -695,8 +695,8 @@
       ],
       "acceptance": "Can filter graph nodes by type (Person, Project, etc.)",
       "priority": 8,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. NodeTypeFilter component created in /graph page with checkboxes for each node type (Person, Project, Company, etc.), enable all/disable all buttons, color indicators per type. Filter state managed with useState and Set. Graph visualization filters nodes and relations based on enabled types. Persists during session."
     },
     {
       "id": "7.5",

@@ -1524,3 +1524,49 @@ Response: { deleted: boolean, model: string }
 - Progress component variant prop must be one of: default, success, warning, error
 - Ollama pull endpoint streams newline-delimited JSON - parse each line separately
 - AbortController needed for cancel functionality in streaming requests
+
+## Story 7.4 - 2026-02-02
+
+### Completed
+- Verified NodeTypeFilter component already implemented in /graph page (Story 6.3)
+- Feature was already complete: checkboxes for each node type with colors
+- Enable all/disable all buttons functional
+- Filter state managed with useState and Set
+- Graph visualization respects filter selection
+- Marked as complete in prd.json
+
+### Codebase Patterns
+- NodeTypeFilter defined inline in graph/page.tsx
+- Uses Set<NodeType> for efficient filter state management
+- Filter applied client-side by filtering graph.nodes and graph.relations
+
+## Story 7.1 - 2026-02-02
+
+### Completed
+- Enhanced GraphCanvas with animation system for nodes and links
+- Implemented new node appearing animation: scale up from 0 + fade in + expanding ring effect
+- Implemented new edge connecting animation: line draws from source to target, arrow fades in last 20%
+- Implemented pulse effect infrastructure for updated nodes
+- Uses requestAnimationFrame for smooth 60fps animations
+- Added ease-out cubic easing function for natural motion
+- Added enableAnimations prop (default true) to GraphCanvas
+- Animation duration: 800ms, configurable via constants
+
+### Animation System Architecture
+- AnimationState interface tracks: newNodeIds, updatedNodeIds, newLinkIds, animationStartTime
+- prevNodeIdsRef and prevLinkIdsRef track previous graph state to detect changes
+- animationProgress state (0-1) drives all animation effects
+- requestAnimationFrame loop runs during animation, cleans up when complete
+
+### Codebase Patterns
+- Animation constants at top of file: ANIMATION_DURATION_MS, PULSE_DURATION_MS, ANIMATION_FPS
+- Animation detection in useEffect watching graph.nodes and graph.relations
+- Custom drawing in nodeCanvasObject and linkCanvasObject uses animation state
+- ctx.globalAlpha for opacity-based animations
+- Expanding ring effect uses separate draw call before node
+
+### Gotchas
+- easeOutCubic function must be defined before useCallback that uses it
+- Must reset globalAlpha to 1 after each transparent draw
+- Link arrow only draws when drawProgress > 0.8 to avoid partial arrow artifacts
+- Animation cleanup must clear animationFrameRef on unmount
