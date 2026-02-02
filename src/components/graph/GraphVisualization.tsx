@@ -16,10 +16,10 @@ const GraphCanvas = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex items-center justify-center bg-gray-50 rounded-lg h-full w-full min-h-[200px]">
+      <div className="flex items-center justify-center bg-gray-50 dark:bg-gray-800 rounded-lg h-full w-full min-h-[200px]">
         <div className="flex flex-col items-center gap-2">
           <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
-          <span className="text-sm text-gray-600">Loading graph...</span>
+          <span className="text-sm text-gray-600 dark:text-gray-400">Loading graph...</span>
         </div>
       </div>
     ),
@@ -150,13 +150,13 @@ export const GraphVisualization = forwardRef<GraphVisualizationRef, GraphVisuali
     }
 
     return (
-      <div className={`relative bg-gray-50 rounded-lg overflow-hidden ${className}`}>
+      <div className={`relative bg-gray-50 dark:bg-gray-800 rounded-lg overflow-hidden ${className}`}>
         {/* Loading overlay */}
         {isLoading && (
-          <div className="absolute inset-0 bg-white/70 z-20 flex items-center justify-center">
+          <div className="absolute inset-0 bg-white/70 dark:bg-gray-900/70 z-20 flex items-center justify-center">
             <div className="flex flex-col items-center gap-2">
               <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
-              <span className="text-sm text-gray-600">Loading graph...</span>
+              <span className="text-sm text-gray-600 dark:text-gray-400">Loading graph...</span>
             </div>
           </div>
         )}

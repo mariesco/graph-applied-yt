@@ -110,3 +110,179 @@ html.dark {
   transition-duration: 0.2s;
   transition-timing-function: ease;
 }
+
+/* ================================================
+   RECORDING MODE STYLES
+   Optimizations for video capture and screen recording
+   ================================================ */
+
+/* Recording mode base - combined optimizations */
+.recording-mode {
+  /* Disable text selection for cleaner video */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Larger fonts for recording (1.25x scale) */
+.recording-larger-fonts {
+  font-size: 125%;
+}
+
+.recording-larger-fonts .text-xs {
+  font-size: 0.875rem; /* 14px instead of 12px */
+  line-height: 1.25rem;
+}
+
+.recording-larger-fonts .text-sm {
+  font-size: 1rem; /* 16px instead of 14px */
+  line-height: 1.5rem;
+}
+
+.recording-larger-fonts .text-base {
+  font-size: 1.125rem; /* 18px instead of 16px */
+  line-height: 1.75rem;
+}
+
+.recording-larger-fonts .text-lg {
+  font-size: 1.375rem; /* 22px instead of 18px */
+  line-height: 1.875rem;
+}
+
+.recording-larger-fonts .text-xl {
+  font-size: 1.5rem; /* 24px instead of 20px */
+  line-height: 2rem;
+}
+
+.recording-larger-fonts .text-2xl {
+  font-size: 1.875rem; /* 30px instead of 24px */
+  line-height: 2.5rem;
+}
+
+/* High contrast mode for recording */
+.recording-high-contrast {
+  --foreground: #000000;
+  --muted: #374151;
+  --muted-foreground: #4b5563;
+  --border: #9ca3af;
+}
+
+.recording-high-contrast.dark,
+.dark.recording-high-contrast {
+  --foreground: #ffffff;
+  --muted: #d1d5db;
+  --muted-foreground: #e5e7eb;
+  --border: #6b7280;
+}
+
+/* High contrast text adjustments */
+.recording-high-contrast .text-gray-500,
+.recording-high-contrast .text-gray-400,
+.recording-high-contrast .text-muted {
+  color: var(--muted) !important;
+}
+
+/* Hide non-essential UI elements in recording mode */
+.recording-hide-nonessential .recording-hide,
+.recording-hide-nonessential [data-recording-hide="true"] {
+  display: none !important;
+}
+
+/* Elements to hide: tooltips, secondary badges, debug info */
+.recording-hide-nonessential .tooltip-content,
+.recording-hide-nonessential [role="tooltip"],
+.recording-hide-nonessential .debug-info,
+.recording-hide-nonessential .secondary-badge {
+  display: none !important;
+}
+
+/* Disable hover effects to prevent flicker */
+.recording-no-hover *:hover {
+  transition: none !important;
+}
+
+.recording-no-hover button:hover,
+.recording-no-hover a:hover,
+.recording-no-hover [role="button"]:hover {
+  background-color: inherit !important;
+  color: inherit !important;
+  transform: none !important;
+  box-shadow: inherit !important;
+}
+
+/* Prevent any transform animations on hover */
+.recording-no-hover *:hover {
+  transform: none !important;
+}
+
+/* Clean mode - combines all optimizations */
+.recording-clean {
+  /* Smoother animations for 60fps */
+  --animation-duration: 0.3s;
+}
+
+.recording-clean * {
+  /* Use GPU acceleration for smoother rendering */
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Ensure animations are smooth in recording mode */
+.recording-mode .animate-pulse {
+  animation-duration: 2s;
+  animation-timing-function: ease-in-out;
+}
+
+/* Recording mode indicator border */
+.recording-mode::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  border: 3px solid rgba(239, 68, 68, 0.3);
+  z-index: 9999;
+  border-radius: 0;
+}
+
+/* Utility classes for recording mode */
+.recording-scale-125 {
+  transform: scale(1.25);
+  transform-origin: top left;
+}
+
+/* Hide scrollbars in recording mode for cleaner UI */
+.recording-clean::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.recording-clean::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.recording-clean::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+/* Message styling in recording mode */
+.recording-larger-fonts .chat-message {
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Graph visualization in recording mode */
+.recording-mode .graph-canvas {
+  /* Ensure smooth 60fps rendering */
+  will-change: transform;
+}
+
+/* Prevent layout shifts in recording mode */
+.recording-mode img,
+.recording-mode video,
+.recording-mode canvas {
+  max-width: 100%;
+  height: auto;
+}

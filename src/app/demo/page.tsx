@@ -4,7 +4,8 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { SplitView, SimulationControls, DatasetSelector } from '@/components/demo';
 import { ChatWindow } from '@/components/chat';
-import { Badge } from '@/components/ui';
+import { Badge, RecordingModeToggle } from '@/components/ui';
+import { useRecordingMode } from '@/hooks/useRecordingMode';
 import type {
   Dataset,
   Message,
@@ -90,6 +91,7 @@ const initialState: DemoPageState = {
 export default function DemoPage() {
   const [state, setState] = useState<DemoPageState>(initialState);
   const simulationIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const { isRecording, settings } = useRecordingMode();
 
   // Computed values
   const currentDataset = state.datasets.find((d) => d.id === state.selectedDatasetId);
@@ -646,10 +648,10 @@ export default function DemoPage() {
 
   if (!state.isInitialized) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+      <div className="min-h-screen bg-gray-100 dark:bg-gray-900 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-gray-600">Loading demo...</p>
+          <p className="text-gray-600 dark:text-gray-400">Loading demo...</p>
         </div>
       </div>
     );
@@ -657,23 +659,28 @@ export default function DemoPage() {
 
   if (state.error) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
-        <div className="bg-white rounded-lg shadow-lg p-8 max-w-md text-center">
+      <div className="min-h-screen bg-gray-100 dark:bg-gray-900 flex items-center justify-center">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 max-w-md text-center">
           <div className="text-red-500 text-5xl mb-4">!</div>
-          <h2 className="text-xl font-semibold mb-2">Error</h2>
-          <p className="text-gray-600">{state.error}</p>
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Error</h2>
+          <p className="text-gray-600 dark:text-gray-400">{state.error}</p>
         </div>
       </div>
     );
   }
 
+  // Recording mode classes
+  const recordingClasses = isRecording
+    ? `${settings.largerFonts ? 'recording-larger-fonts' : ''} ${settings.highContrast ? 'recording-high-contrast' : ''} ${settings.hideNonEssential ? 'recording-hide-nonessential' : ''} ${settings.disableHoverEffects ? 'recording-no-hover' : ''}`
+    : '';
+
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col">
+    <div className={`min-h-screen bg-gray-100 dark:bg-gray-900 flex flex-col ${recordingClasses}`}>
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <h1 className="text-xl font-bold text-gray-900">Memory Agent Comparison</h1>
+            <h1 className="text-xl font-bold text-gray-900 dark:text-white">Memory Agent Comparison</h1>
             <Badge
               variant={
                 state.systemStatus === 'healthy'
@@ -683,21 +690,25 @@ export default function DemoPage() {
                     : 'error'
               }
               size="sm"
+              className={isRecording && settings.hideNonEssential ? 'recording-hide' : ''}
             >
               {state.systemStatus}
             </Badge>
           </div>
-          <div className="w-64">
-            {state.datasets.length > 0 && (
-              <DatasetSelector
-                datasets={state.datasets}
-                selectedDatasetId={state.selectedDatasetId}
-                onChange={handleDatasetChange}
-                isLoading={state.isLoading}
-                showDetails={false}
-                size="sm"
-              />
-            )}
+          <div className="flex items-center gap-4">
+            <RecordingModeToggle size="sm" showLabel />
+            <div className="w-64">
+              {state.datasets.length > 0 && (
+                <DatasetSelector
+                  datasets={state.datasets}
+                  selectedDatasetId={state.selectedDatasetId}
+                  onChange={handleDatasetChange}
+                  isLoading={state.isLoading}
+                  showDetails={false}
+                  size="sm"
+                />
+              )}
+            </div>
           </div>
         </div>
       </header>

@@ -9,6 +9,10 @@ export interface MessageListProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   showMetadata?: boolean;
   autoScroll?: boolean;
   emptyMessage?: string;
+  /** ID of the message currently being streamed */
+  streamingMessageId?: string;
+  /** Current streaming content */
+  streamingContent?: string;
 }
 
 export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(
@@ -17,7 +21,9 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(
       messages,
       showMetadata = false,
       autoScroll = true,
-      emptyMessage = 'No hay mensajes aún',
+      emptyMessage = 'No messages yet',
+      streamingMessageId,
+      streamingContent,
       className = '',
       ...props
     },
@@ -25,17 +31,18 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(
   ) => {
     const bottomRef = useRef<HTMLDivElement>(null);
 
+    // Scroll to bottom when messages change or streaming content updates
     useEffect(() => {
       if (autoScroll && bottomRef.current) {
         bottomRef.current.scrollIntoView({ behavior: 'smooth' });
       }
-    }, [messages, autoScroll]);
+    }, [messages, autoScroll, streamingContent]);
 
     if (messages.length === 0) {
       return (
         <div
           ref={ref}
-          className={`flex items-center justify-center h-full text-gray-400 ${className}`}
+          className={`flex items-center justify-center h-full text-gray-400 dark:text-gray-500 ${className}`}
           {...props}
         >
           <p className="text-sm">{emptyMessage}</p>
@@ -49,13 +56,18 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(
         className={`flex flex-col gap-3 p-4 overflow-y-auto ${className}`}
         {...props}
       >
-        {messages.map((message) => (
-          <Message
-            key={message.id}
-            message={message}
-            showMetadata={showMetadata}
-          />
-        ))}
+        {messages.map((message) => {
+          const isThisMessageStreaming = message.id === streamingMessageId;
+          return (
+            <Message
+              key={message.id}
+              message={message}
+              showMetadata={showMetadata}
+              isStreaming={isThisMessageStreaming}
+              streamingContent={isThisMessageStreaming ? streamingContent : undefined}
+            />
+          );
+        })}
         <div ref={bottomRef} />
       </div>
     );

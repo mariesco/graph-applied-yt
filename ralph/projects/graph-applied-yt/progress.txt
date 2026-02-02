@@ -1869,3 +1869,49 @@ Response: { deleted: boolean, datasetId: string }
 - Dataset ID validation: must be lowercase with hyphens and numbers only
 - Day numbers must start at 1 and be sequential (no gaps)
 - Each day must have at least one message
+
+## Story 7.7 - 2026-02-02
+
+### Completed
+- Created RecordingModeProvider context at src/hooks/useRecordingMode.tsx
+- Created useRecordingMode, useIsRecording, useRecordingSettings, useRecordingToggle hooks
+- Created RecordingModeToggle and RecordingSettingsPanel UI components
+- Added comprehensive recording mode CSS in globals.css
+- Integrated recording mode toggle into demo page header
+- Added dark mode support to chat and graph components
+
+### Recording Mode Features
+- **Larger Fonts**: 1.25x font scaling for better visibility on video
+- **High Contrast**: Enhanced color contrast for clarity
+- **Hide Non-Essential**: Hides tooltips, badges, timestamps, metadata using .recording-hide class
+- **Disable Hover Effects**: Prevents flickering from hover state transitions
+- **Clean Mode**: Combines all optimizations with GPU-accelerated rendering
+
+### CSS Classes for Recording Mode
+- `.recording-mode` - Base class with user-select disabled
+- `.recording-larger-fonts` - 1.25x font scale with adjusted text sizes
+- `.recording-high-contrast` - Enhanced foreground/muted colors
+- `.recording-hide-nonessential` - Hides elements with `.recording-hide` class
+- `.recording-no-hover` - Disables all hover transitions
+- `.recording-clean` - Enables GPU acceleration with backface-visibility: hidden
+- Red border indicator (3px) around screen when recording mode active
+
+### Components Updated for Dark Mode
+- ChatWindow: dark:bg-gray-800 dark:border-gray-700
+- Message: Dark mode styles for user/assistant/system roles
+- MessageList: Dark mode empty state
+- TypingIndicator: Dark mode dot and label colors
+- GraphVisualization: Dark mode loading state and background
+
+### Codebase Patterns
+- Recording mode follows same context pattern as ThemeProvider
+- Settings persisted to localStorage with key 'recording-mode-settings'
+- CSS variables used for high contrast mode color overrides
+- Element hiding uses both class (.recording-hide) and data attribute (data-recording-hide="true")
+- GPU acceleration with will-change: transform for graph canvas
+
+### Gotchas
+- Recording mode CSS classes are applied to document.documentElement (html element)
+- Must add 'recording-hide' class to elements that should hide in recording mode
+- High contrast mode uses CSS variable overrides, not class-based colors
+- Browser fullscreen API available via document.requestFullscreen (used in /graph page)

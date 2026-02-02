@@ -1,6 +1,7 @@
 'use client';
 
 import { ThemeProvider } from '@/hooks/useTheme';
+import { RecordingModeProvider } from '@/hooks/useRecordingMode';
 
 interface ProvidersProps {
   children: React.ReactNode;
@@ -9,7 +10,9 @@ interface ProvidersProps {
 export function Providers({ children }: ProvidersProps) {
   return (
     <ThemeProvider defaultTheme="system">
-      {children}
+      <RecordingModeProvider>
+        {children}
+      </RecordingModeProvider>
     </ThemeProvider>
   );
 }

@@ -69,5 +69,18 @@ export type {
   UseConversationHistoryReturn,
 } from './useConversationHistory';
 
+export {
+  RecordingModeProvider,
+  useRecordingMode,
+  useIsRecording,
+  useRecordingSettings,
+  useRecordingToggle,
+  getRecordingModeClasses,
+} from './useRecordingMode';
+export type {
+  RecordingModeSettings,
+  RecordingModeProviderProps,
+} from './useRecordingMode';
+
 // Future hooks will be exported here:
 // export { useConfig } from './useConfig';

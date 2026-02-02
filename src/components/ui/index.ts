@@ -36,3 +36,6 @@ export type { BarChartProps, BarChartData, ComparisonChartProps, ScoreDisplayPro
 
 export { ThemeToggle, ThemeDropdown } from './ThemeToggle';
 export type { ThemeToggleProps, ThemeToggleSize, ThemeToggleVariant, ThemeDropdownProps } from './ThemeToggle';
+
+export { RecordingModeToggle, RecordingSettingsPanel } from './RecordingModeToggle';
+export type { RecordingModeToggleProps, RecordingToggleSize, RecordingSettingsPanelProps } from './RecordingModeToggle';

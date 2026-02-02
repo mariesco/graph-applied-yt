@@ -76,7 +76,7 @@ export const ChatWindow = forwardRef<HTMLDivElement, ChatWindowProps>(
     return (
       <div
         ref={ref}
-        className={`flex flex-col h-full bg-white rounded-lg border border-gray-200 overflow-hidden ${className}`}
+        className={`flex flex-col h-full bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden ${className}`}
         {...props}
       >
         <ChatHeader
