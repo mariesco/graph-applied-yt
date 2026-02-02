@@ -42,3 +42,56 @@ Created: 2026-02-02 08:39:37
 - SET search_path affects which schema tables are created in
 - Local PostgreSQL often runs on 5432, use different port for Docker
 
+## Story 1.3 - 2026-02-02
+
+### Completed
+- Created comprehensive TypeScript types in src/lib/types/index.ts
+- All types match PRD Data Model Section 5.3
+- Build and typecheck pass successfully
+
+### Types Created
+- AI Provider types: AIProvider, AIConfig, ProviderConfig
+- Message/Session types: Message, ConversationSession, AgentType
+- Knowledge Graph types: GraphNode, GraphRelation, KnowledgeGraph, GraphStats, NodeType, RelationType
+- Extraction types: ExtractedEntity, ExtractedRelation, ExtractionResult
+- Dataset types: Dataset, DatasetDay, DatasetMessage, DatasetPersona
+- Evaluation types: EvaluationQuestion, EvaluationScores, EvaluationResult, EvaluationMetrics, EvaluationRun
+- UI State types: SimulationState, DemoState, SimulationStatus
+- API Response types: ApiResponse, ChatResponse, ExtractionResponse, HealthCheckResponse
+- Database entity types: DBConversationSession, DBMessage, DBEvaluation, DBEvaluationRun
+- Constants: NODE_COLORS for graph visualization
+
+### Codebase Patterns
+- All domain types exported from @/lib/types/index.ts
+- DB entity types prefixed with DB for clarity (DBMessage vs Message)
+- Using Partial<Record> for sparse mappings (nodesByType, byCategory)
+- NODE_COLORS constant included in types file for convenience
+
+## Story 1.4 - 2026-02-02
+
+### Completed
+- Created .env.example with all environment variables from PRD Section 6.1
+- Created src/lib/config/env.ts with Zod validation
+- Created src/lib/config/index.ts for easy imports
+- Build and typecheck pass
+
+### Config Functions Available
+- getEnv() - Get validated environment config (throws on invalid)
+- validateEnv() - Validate without throwing (for health checks)
+- getChatConfig() - Get chat model AI config
+- getExtractionConfig() - Get extraction model AI config
+- getEvalConfig() - Get evaluation model AI config
+- getAllConfigs() - Get all AI configs at once
+- getDatabaseConfig() - Get PostgreSQL connection config
+- getGraphName() - Get Apache AGE graph name
+- getFeatureFlags() - Get feature flag settings
+- getAppConfig() - Get application settings
+- debugLog() - Conditional debug logging
+
+### Codebase Patterns
+- Config module at @/lib/config
+- Zod schema validates env at runtime
+- VALIDATION_MODE=true forces all AI through Ollama
+- createBooleanSchema helper handles 'true'/'false'/'1'/'0' strings
+- Port schema uses z.coerce.number() for string-to-number conversion
+

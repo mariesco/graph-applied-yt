@@ -1,0 +1,27 @@
+// src/lib/config/index.ts
+// Re-export all configuration utilities
+
+export {
+  // Environment
+  getEnv,
+  validateEnv,
+  clearEnvCache,
+  type EnvConfig,
+  // AI Configuration
+  getChatConfig,
+  getExtractionConfig,
+  getEvalConfig,
+  getAllConfigs,
+  // Database Configuration
+  getDatabaseConfig,
+  getGraphName,
+  type DatabaseConfig,
+  // Feature Flags
+  getFeatureFlags,
+  type FeatureFlags,
+  // Application Configuration
+  getAppConfig,
+  type AppConfig,
+  // Debug Logging
+  debugLog,
+} from './env';

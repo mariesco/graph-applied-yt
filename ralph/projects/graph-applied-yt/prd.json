@@ -43,8 +43,8 @@
       ],
       "acceptance": "All types compile without errors and match PRD Data Model",
       "priority": 1,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. All domain types created including AIProvider, Message, ConversationSession, GraphNode, GraphRelation, EvaluationQuestion, EvaluationResult, SimulationState, DemoState, and DB entity types. Build and typecheck pass."
     },
     {
       "id": "1.4",
@@ -57,8 +57,8 @@
       ],
       "acceptance": "App reads config from env vars and fails gracefully if missing",
       "priority": 1,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created .env.example with all PRD variables. Config module at src/lib/config/ with Zod validation for env vars, helper functions for AI configs (chat, extraction, evaluation), database config, feature flags, and debug logging."
     },
     {
       "id": "1.5",
