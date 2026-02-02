@@ -503,8 +503,8 @@
       ],
       "acceptance": "App switches between light and dark themes",
       "priority": 9,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created ThemeProvider context in src/hooks/useTheme.tsx with light/dark/system support and localStorage persistence. Created ThemeToggle and ThemeDropdown components in src/components/ui/ThemeToggle.tsx with sun/moon icons. Updated globals.css with CSS variables for both themes. Added flash prevention script in layout.tsx. Updated Button, Card, Badge components with dark mode styles. Theme toggle persists preference and responds to system changes."
     },
     {
       "id": "7.3",
@@ -770,8 +770,8 @@
       ],
       "acceptance": "All utility scripts run successfully from command line",
       "priority": 8,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created 4 utility scripts: setup-db.ts (creates PostgreSQL tables and AGE graph with --reset option), seed-dataset.ts (loads dataset conversations through both agents with entity extraction), export-results.ts (exports evaluations to JSON/CSV with --summary option), run-evaluation.ts (headless CLI for running full evaluations with progress output). Added npm scripts: db:setup, db:seed, evaluation, export. All scripts use tsconfig.scripts.json for compilation."
     }
   ]
 }

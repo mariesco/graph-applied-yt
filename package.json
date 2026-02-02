@@ -11,6 +11,10 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
+    "db:setup": "npx ts-node --project tsconfig.scripts.json scripts/setup-db.ts",
+    "db:seed": "npx ts-node --project tsconfig.scripts.json scripts/seed-dataset.ts",
+    "evaluation": "npx ts-node --project tsconfig.scripts.json scripts/run-evaluation.ts",
+    "export": "npx ts-node --project tsconfig.scripts.json scripts/export-results.ts",
     "test:ollama": "npx ts-node --project tsconfig.scripts.json scripts/test-ollama.ts",
     "validate": "npm run test:ollama"
   },

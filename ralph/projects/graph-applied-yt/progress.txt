@@ -1570,3 +1570,87 @@ Response: { deleted: boolean, model: string }
 - Must reset globalAlpha to 1 after each transparent draw
 - Link arrow only draws when drawProgress > 0.8 to avoid partial arrow artifacts
 - Animation cleanup must clear animationFrameRef on unmount
+
+## Story 7.2 - 2026-02-02
+
+### Completed
+- Created ThemeProvider context in src/hooks/useTheme.tsx
+- Support for light/dark/system theme preferences
+- Created ThemeToggle and ThemeDropdown components with sun/moon icons
+- Updated globals.css with CSS variables for both themes
+- Added flash prevention script in layout.tsx (runs before React hydration)
+- Updated Button, Card, Badge components with dark mode styles
+- Theme preference persisted to localStorage and responds to system changes
+- Exported all theme utilities from hooks and UI components
+
+### Theme System Architecture
+- ThemeProvider wraps app in src/app/providers.tsx (client component)
+- Uses 'dark' class on html element for Tailwind dark mode
+- CSS variables in globals.css: --background, --foreground, --card-background, etc.
+- Flash prevention: inline script in layout.tsx reads localStorage before render
+
+### Codebase Patterns
+- Theme context at @/hooks/useTheme - exports ThemeProvider, useTheme, useResolvedTheme, useThemeToggle
+- ThemeToggle component at @/components/ui/ThemeToggle - simple toggle or dropdown with system option
+- Dark mode classes follow pattern: `dark:bg-gray-800 dark:text-gray-200`
+- Use `suppressHydrationWarning` on html element to prevent React hydration warnings from theme script
+
+### Gotchas
+- Next.js layout is a server component - wrap providers in separate client component (providers.tsx)
+- Flash prevention requires inline script in head, not useEffect (runs too late)
+- Use data-theme attribute alongside class for CSS-only theme selection fallback
+- localStorage may not be available in SSR - check typeof window !== 'undefined'
+- No git remote configured - cannot push to origin
+
+## Story 8.6 - 2026-02-02
+
+### Completed
+- Created scripts/setup-db.ts for database initialization (PostgreSQL + Apache AGE)
+- Created scripts/seed-dataset.ts for loading dataset conversations through both agents
+- Created scripts/export-results.ts for exporting evaluation results to JSON/CSV
+- Created scripts/run-evaluation.ts CLI for headless evaluation runs
+- Added npm scripts: db:setup, db:seed, evaluation, export
+
+### Utility Scripts Available
+
+**scripts/setup-db.ts**
+- Creates PostgreSQL tables and Apache AGE graph
+- Options: --reset (drop and recreate), --force (skip confirmation)
+- Creates: conversation_sessions, messages, evaluations, evaluation_runs tables
+- Sets up Knowledge Graph with user_knowledge name
+
+**scripts/seed-dataset.ts**
+- Loads dataset conversations through both agents
+- Options: --dataset <id>, --no-extract (skip entity extraction), --no-responses (skip AI), --reset-graph
+- Creates sessions for no_memory and with_kg agents
+- Performs entity extraction from user messages for with-KG agent
+
+**scripts/export-results.ts**
+- Exports evaluation results to JSON or CSV
+- Options: --run-id <id>, --format json|csv, --output <path>, --all, --summary
+- Creates detailed or summary exports with metrics comparison
+
+**scripts/run-evaluation.ts**
+- Headless CLI for running full evaluations
+- Options: --dataset <id>, --name <name>, --model <model>, --no-reset, --quiet, --export json|csv
+- Runs conversation phase and evaluation phase
+- Outputs comparison metrics between both agents
+
+### Codebase Patterns
+- Utility scripts use tsconfig.scripts.json with CommonJS module
+- Scripts inline dataset definitions to avoid import issues with ts-node and path aliases
+- Use dotenv for loading .env.local and .env files
+- Pool-based PostgreSQL connections with proper cleanup
+- AGE queries require LOAD 'age' and SET search_path per session/connection
+
+### NPM Scripts Added
+- npm run db:setup - Initialize database and graph
+- npm run db:seed - Seed with dataset conversations
+- npm run evaluation - Run headless evaluation
+- npm run export - Export evaluation results
+
+### Gotchas
+- ts-node with CommonJS can't resolve @/ path aliases - inline dataset definitions in scripts
+- Pool.end() must be called in finally block to prevent script hanging
+- AGE queries need separate client.connect() for each transaction (LOAD 'age' per session)
+- scripts/ directory excluded from Next.js build but included in tsconfig.scripts.json
