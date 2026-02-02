@@ -168,3 +168,93 @@ Created: 2026-02-02 08:39:37
 - Node IDs in properties are strings, but AGE internal IDs are numbers
 - DETACH DELETE needed to delete nodes with relations
 
+## Story 1.7 - 2026-02-02
+
+### Completed
+- Installed AI SDK packages (ai, @ai-sdk/openai, @ai-sdk/anthropic, @ai-sdk/google, @ai-sdk/groq, ollama-ai-provider)
+- Created src/lib/ai/provider.ts with createAIModel factory function
+- Created src/lib/ai/index.ts for module exports
+- Build and typecheck pass
+
+### AI Provider Functions Available
+- createAIModel(config) - Creates AI model instance for any provider
+- getChatConfig() - Re-exported from config module
+- getExtractionConfig() - Re-exported from config module
+- getEvalConfig() - Re-exported from config module
+- getAllConfigs() - Get all AI configs at once
+- checkOllamaHealth() - Check Ollama availability and list models
+- isOllamaModelAvailable(model) - Check if specific model is available
+- ensureOllamaModel(model) - Pull model if not available
+- validateProviderConfig() - Validate API keys for configured providers
+- clearProviderCache() - Clear lazy-loaded provider instances
+
+### Codebase Patterns
+- AI module at @/lib/ai
+- Providers are lazy-loaded to avoid initialization errors when API keys missing
+- createOllama() used to configure baseURL, then ollama(model) for model
+- Exhaustive switch with never type check for provider validation
+- OllamaHealthResult type exported for type-safe health checks
+
+### Gotchas
+- ollama-ai-provider requires zod 3.x, but project has zod 4.x - use --legacy-peer-deps
+- baseURL for Ollama must be passed to createOllama(), not to model call
+- Ollama pull endpoint streams progress as newline-delimited JSON
+- Model names can be with or without tag (llama3.2 matches llama3.2:latest)
+
+## Story 2.1 - 2026-02-02
+
+### Completed
+- Created /api/chat/no-memory/route.ts POST endpoint
+- Created src/lib/ai/chat.ts with chat completion functions
+- Integrated with Vercel AI SDK generateText()
+- Stores user and assistant messages in database
+- Tracks tokens used and latency metrics
+- Added 'chat' debug category to debugLog
+
+### Chat Functions Available
+- generateChatResponse() - Core function for chat with any messages/prompt
+- generateNoMemoryResponse() - Convenience for no-memory agent (single message)
+- generateWithKGResponse() - Convenience for with-KG agent (with context)
+- NO_MEMORY_SYSTEM_PROMPT - System prompt for no-memory agent
+- getWithKGSystemPrompt(context) - Template for with-KG agent system prompt
+- formatMessageForAI() - Helper to format DB messages for AI SDK
+
+### API Endpoint: POST /api/chat/no-memory
+Request: { sessionId: uuid, message: string, dayNumber?: number, messageIndex?: number }
+Response: { success: true, data: { message: Message, tokensUsed: number, latencyMs: number } }
+
+### Codebase Patterns
+- API routes in src/app/api/[path]/route.ts
+- Use Zod for request validation, access issues via error.issues (not error.errors in Zod 4)
+- Cast AI model to LanguageModel type for SDK compatibility
+- Use maxOutputTokens instead of maxTokens in AI SDK generateText()
+
+### Gotchas
+- Zod v4 uses error.issues not error.errors for validation errors
+- AI SDK uses maxOutputTokens, not maxTokens for token limits
+- Must cast createAIModel result to LanguageModel for type compatibility
+
+## Story 2.2 - 2026-02-02
+
+### Completed
+- Created /api/chat/with-kg/route.ts POST endpoint
+- Fetches Knowledge Graph context via getContextAsText()
+- Includes context in system prompt for personalized responses
+- Stores user and assistant messages with tokens/latency tracking
+- TypeScript compiles, lint passes
+
+### API Endpoint: POST /api/chat/with-kg
+Request: { sessionId: uuid, message: string, dayNumber?: number, messageIndex?: number, userId?: string, contextDepth?: number }
+Response: { success: true, data: { message: Message, tokensUsed: number, latencyMs: number } }
+
+### Key Features
+- Validates session is a with_kg agent type
+- Optional userId parameter (default: 'user') for graph context lookup
+- Optional contextDepth parameter (default: 2, max: 5) for graph traversal depth
+- Uses generateWithKGResponse() which already existed in chat.ts
+
+### Codebase Patterns
+- Both chat endpoints follow same pattern: validate -> verify session -> store user msg -> generate -> store assistant msg
+- Export Zod inferred types with `export type` to avoid unused-vars warnings
+- Graph context is fetched fresh for each request (not cached)
+

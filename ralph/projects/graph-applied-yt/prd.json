@@ -102,8 +102,8 @@
       ],
       "acceptance": "Factory returns working model for Ollama and cloud providers",
       "priority": 2,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Installed ai, @ai-sdk/openai, @ai-sdk/anthropic, @ai-sdk/google, @ai-sdk/groq, ollama-ai-provider with --legacy-peer-deps (zod 4.x conflict). Created provider.ts with createAIModel factory supporting all 5 providers. Added checkOllamaHealth, isOllamaModelAvailable, ensureOllamaModel helpers. Added validateProviderConfig and clearProviderCache utilities."
     },
     {
       "id": "2.1",
@@ -117,8 +117,8 @@
       ],
       "acceptance": "Endpoint returns LLM response without prior context",
       "priority": 3,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created POST /api/chat/no-memory endpoint with Zod validation. Implemented chat.ts module with generateNoMemoryResponse using Vercel AI SDK. Each message is processed independently without history. Stores both user and assistant messages with tokens/latency tracking. Added 'chat' debug category."
     },
     {
       "id": "2.2",
@@ -132,8 +132,8 @@
       ],
       "acceptance": "Endpoint returns LLM response enriched with graph context",
       "priority": 3,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created POST /api/chat/with-kg endpoint with Zod validation. Uses getContextAsText() to fetch Knowledge Graph context. Includes context in system prompt via getWithKGSystemPrompt(). Stores both user and assistant messages with tokens/latency tracking. Supports optional userId and contextDepth parameters."
     },
     {
       "id": "2.3",
