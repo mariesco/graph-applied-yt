@@ -1915,3 +1915,38 @@ Response: { deleted: boolean, datasetId: string }
 - Must add 'recording-hide' class to elements that should hide in recording mode
 - High contrast mode uses CSS variable overrides, not class-based colors
 - Browser fullscreen API available via document.requestFullscreen (used in /graph page)
+
+## Story 8.3 - 2026-02-02
+
+### Completed
+- Installed @playwright/test and Chromium browser
+- Created playwright.config.ts with Chromium browser, webServer config, and test settings
+- Created 3 E2E test files in tests/e2e/:
+  - demo.spec.ts: 16 tests for demo page functionality
+  - evaluation.spec.ts: 12 tests for evaluation page functionality
+  - graph.spec.ts: 18 tests for graph page functionality
+- Added npm scripts: test:e2e, test:e2e:ui, test:e2e:headed
+- All existing tests (133 unit + integration) still pass
+
+### E2E Test Coverage
+- **Demo Page**: Page layout, chat windows (no-memory and with-KG), simulation controls (play/pause/step/reset/speed), dataset selection
+- **Evaluation Page**: Run configuration, dataset selection, model config, run history, metrics dashboard tabs, export functionality
+- **Graph Page**: Layout with dark theme, graph visualization, zoom/fullscreen/refresh/reset controls, node type filters, node selection, empty state handling, navigation
+
+### Codebase Patterns
+- E2E tests in tests/e2e/ directory
+- Playwright config at project root: playwright.config.ts
+- Tests use flexible selectors to handle various UI states
+- Tests check for element visibility and text content rather than exact structure
+- webServer config auto-starts dev server for tests
+
+### NPM Scripts Added
+- npm run test:e2e - Run Playwright tests headless
+- npm run test:e2e:ui - Run with Playwright UI mode
+- npm run test:e2e:headed - Run with visible browser
+
+### Gotchas
+- E2E tests require dev server running (webServer config handles this)
+- Tests should be resilient to empty states (no data in database)
+- Use --legacy-peer-deps for @playwright/test installation due to zod version conflict
+- Canvas-based graph visualization requires waitForTimeout before interactions

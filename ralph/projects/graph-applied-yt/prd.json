@@ -560,8 +560,8 @@
       ],
       "acceptance": "E2E tests pass simulating full user journey",
       "priority": 10,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Set up Playwright with playwright.config.ts. Created 3 E2E test files: demo.spec.ts (16 tests for split-view, chat windows, simulation controls, dataset selection), evaluation.spec.ts (12 tests for run controls, metrics dashboard, export, history), graph.spec.ts (18 tests for visualization, controls, filters, node selection, navigation). Added npm scripts: test:e2e, test:e2e:ui, test:e2e:headed."
     },
     {
       "id": "8.4",

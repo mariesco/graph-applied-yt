@@ -19,7 +19,10 @@
     "evaluation": "npx ts-node --project tsconfig.scripts.json scripts/run-evaluation.ts",
     "export": "npx ts-node --project tsconfig.scripts.json scripts/export-results.ts",
     "test:ollama": "npx ts-node --project tsconfig.scripts.json scripts/test-ollama.ts",
-    "validate": "npm run test:ollama"
+    "validate": "npm run test:ollama",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^3.0.35",
@@ -39,6 +42,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.58.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
