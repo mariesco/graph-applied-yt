@@ -1048,3 +1048,187 @@ useSimulationKeyboardShortcuts({
 - Shortcuts disabled by default when completed status (user must reset first)
 - Handler can be sync or async (void | Promise<void>)
 
+## Story 5.1 - 2026-02-02
+
+### Completed
+- Created judge prompt template in src/lib/ai/prompts/judge.ts
+- Created evaluation module in src/lib/evaluation/ with judge.ts and index.ts
+- Created POST /api/evaluation/question endpoint
+- Added 'evaluation' debug category to DebugCategory type
+- Exported judge prompt functions from @/lib/ai
+
+### Judge Prompt Features
+- System prompt with scoring criteria (precision, completeness, relevance, hallucination)
+- Each criterion scored 0-10 with detailed rubric
+- Output format is JSON with scores, isCorrect, and explanation
+- Inverted hallucination score (higher = less hallucination = better)
+
+### Evaluation Functions Available
+- evaluateAnswer() - Core function for evaluating any Q&A pair
+- evaluateQuestion() - Wrapper for EvaluationQuestion type
+- batchEvaluate() - Process multiple questions
+- calculateAggregateMetrics() - Calculate metrics from results
+
+### API Endpoint: POST /api/evaluation/question
+Request: { question, expectedAnswer, agentAnswer, runId?, sessionId?, category?, difficulty?, saveToDatabase? }
+Response: { evaluation: JudgeResult }
+
+### Codebase Patterns
+- Evaluation module at @/lib/evaluation
+- Judge prompts at @/lib/ai/prompts/judge.ts
+- API routes at src/app/api/evaluation/
+- Uses low temperature (0.1) for consistent evaluation
+- Weighted total score: precision 30%, completeness 30%, relevance 20%, hallucination 20%
+- Correctness threshold: 6.0 out of 10
+
+### Gotchas
+- LLM may return JSON wrapped in markdown code blocks - parseJudgeJSON handles cleanup
+- Hallucination score is inverted: 10 = no hallucination, 0 = completely fabricated
+- "I don't know" is considered acceptable response when agent lacks information
+- saveToDatabase requires both runId and sessionId
+
+## Story 5.2 - 2026-02-02
+
+### Completed
+- Created evaluation runner module at src/lib/evaluation/runner.ts
+- Created POST/GET /api/evaluation/run endpoint
+- Exported runEvaluation, getEvaluationRunStatus, and related types from @/lib/evaluation
+- Build and lint pass
+
+### Evaluation Runner Features
+- runEvaluation() orchestrates complete evaluation comparing both agents
+- Four phases: setup, conversation, evaluation, complete
+- Conversation phase: sends all dataset messages through both agents, extracts entities for KG agent
+- Evaluation phase: asks questions to both agents, evaluates with LLM-as-Judge
+- Progress callbacks for UI updates
+- Stores all results and metrics in database
+
+### Evaluation Runner Functions
+- runEvaluation(options) - Main function to run complete evaluation
+- getEvaluationRunStatus(runId) - Check status of a run
+
+### API Endpoints
+
+**POST /api/evaluation/run**
+Request: { datasetId, name?, chatProvider?, chatModel?, evalProvider?, evalModel?, resetGraph?, questions? }
+Response: { runId, noMemoryMetrics, withKGMetrics, graphStats, comparison }
+
+**GET /api/evaluation/run**
+Query params: runId?, datasetId?, status?, limit?
+Response: { run } or { runs, count }
+
+### Codebase Patterns
+- Runner module at @/lib/evaluation/runner.ts
+- Uses Promise.all for parallel agent responses
+- buildEvaluationMetrics() converts aggregate metrics to full EvaluationMetrics with category/difficulty breakdowns
+- Questions array is optional - runner works without questions (for conversation-only runs)
+- No remote configured for repo - commits are local only
+
+### Gotchas
+- Questions data (Story 5.6) not yet implemented - runner accepts questions as parameter
+- Entity extraction happens automatically during conversation phase for with-KG agent
+- Graph stats are captured after conversation phase completes
+- Run status transitions: pending -> running -> completed/failed
+
+## Story 5.3 - 2026-02-02
+
+### Completed
+- Created GET /api/evaluation/results endpoint for detailed evaluation results
+- Created GET /api/evaluation/export endpoint for CSV/JSON export
+- Added getEvaluationStatsByDifficulty query helper
+- Added getEvaluationDetailedStats query helper for aggregate metrics
+- Build and lint pass
+
+### API Endpoints Created
+
+**GET /api/evaluation/results**
+Query params: runId (required), sessionId?, includeResults?, category?, difficulty?
+Response: { runId, name, status, config, sessions, graphStats, noMemoryMetrics, withKGMetrics, byCategory, byDifficulty, results?, timing }
+- Returns comprehensive evaluation results with category/difficulty breakdowns
+- Optional filtering by category, difficulty, or session
+- includeResults=true includes individual evaluation data
+
+**GET /api/evaluation/export**
+Query params: runId (required), format? (json|csv), sessionId?, includeRawData?
+Response: File download (JSON or CSV)
+- JSON export includes run info, summary breakdowns, and optional raw data
+- CSV export creates a flat table of all evaluations
+- Content-Disposition header triggers file download
+
+### Codebase Patterns
+- Evaluation API routes at src/app/api/evaluation/
+- Use new Response() for file downloads instead of NextResponse.json()
+- CSV helper function escapeCSV() handles quotes, commas, and newlines
+- z.coerce.boolean() converts string 'true'/'false' to boolean
+
+### Gotchas
+- No remote configured for this repo - commits are local only
+- Use Content-Disposition header for file download with filename
+- Export endpoints return raw Response, not NextResponse for better control
+
+## Story 5.4 - 2026-02-02
+
+### Completed
+- Created 8 evaluation components in src/components/evaluation/
+- MetricCard: Individual metric display with formatting and trend indicators
+- MetricsComparison: Side-by-side metrics comparison table
+- ComparisonChart: Grouped bar charts for core metrics, category, and difficulty
+- CategoryBreakdown: Sortable tables showing accuracy by category and difficulty
+- ResultsTable: Clickable results list with detail modal (QuestionDetail)
+- QuestionResult: Individual question result display
+- ExportButton: Single format export with loading state
+- ExportDropdown: Multi-format dropdown for JSON/CSV export
+- EvaluationPanel: Main component combining all with tabbed interface
+- All components exported from @/components/evaluation/index.ts
+- Build and typecheck pass
+
+### Components Created
+
+**MetricCard**: Displays single metric with value, label, optional trend
+- Props: label, value, maxValue, format (percentage/score/number/ms), trend, size, variant
+- Auto-determines color based on value percentage
+
+**MetricsComparison**: Side-by-side table comparing no-memory vs with-KG metrics
+- Shows all key metrics with difference calculation
+- higherIsBetter param determines good/bad direction
+
+**ComparisonChart**: Visual comparison with bar charts
+- type='bar': Horizontal grouped bars for core metrics
+- type='grouped': Multiple card sections (Core, Category, Difficulty)
+- Uses VerticalGroupedBars for compact visualization
+
+**CategoryBreakdown**: Sortable tables for category/difficulty breakdown
+- Two tables: by Question Category and by Difficulty Level
+- Click headers to sort by name, accuracy, diff, total
+
+**ResultsTable**: List of individual evaluation results
+- Click row to open QuestionDetail dialog
+- Shows question, category, difficulty, score, result
+
+**QuestionResult**: Individual question display
+- compact mode: Single line with key info
+- full mode: All answers, scores, explanation
+
+**ExportButton/ExportDropdown**: Download evaluation results
+- ExportButton: Single format (json or csv)
+- ExportDropdown: Dropdown with format selection
+
+**EvaluationPanel**: Main dashboard component
+- Tabs: Overview, Charts, Breakdown, Results
+- Overview: Key metrics highlight + MetricsComparison
+- Charts: ComparisonChart with all visualizations
+- Breakdown: CategoryBreakdown tables
+- Results: ResultsTable for both agents
+
+### Codebase Patterns
+- Evaluation components at @/components/evaluation
+- Follow same patterns as UI components (forwardRef, 'use client')
+- Use Tabs component with defaultValue (not controlled value)
+- When extending HTMLAttributes, use Omit<> if prop name conflicts (e.g., 'results')
+- Use type alias for ExportDropdownProps extending HTMLAttributes, not Omit of button props
+
+### Gotchas
+- Tabs component requires defaultValue prop, not just value
+- HTMLAttributes<HTMLDivElement> has a 'results' property (number type), must use Omit<> to override
+- Don't spread button props onto a div element - define interface explicitly
+

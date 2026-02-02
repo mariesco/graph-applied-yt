@@ -371,8 +371,8 @@
       ],
       "acceptance": "Judge evaluates answers and returns scores 0-10",
       "priority": 6,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created judge prompt template in src/lib/ai/prompts/judge.ts with scoring criteria (precision, completeness, relevance, hallucination). Created evaluation module in src/lib/evaluation/ with evaluateAnswer, evaluateQuestion, batchEvaluate, calculateAggregateMetrics. Created POST /api/evaluation/question endpoint. Added 'evaluation' debug category."
     },
     {
       "id": "5.2",
@@ -386,8 +386,8 @@
       ],
       "acceptance": "Runner completes evaluation and stores results",
       "priority": 6,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created evaluation runner module at src/lib/evaluation/runner.ts with runEvaluation() function that orchestrates: conversation phase (sends all dataset messages through both agents with entity extraction), evaluation phase (asks questions to both agents and judges with LLM-as-Judge), and metrics calculation. Created POST/GET /api/evaluation/run endpoint for starting runs and retrieving results. Returns detailed metrics comparison between no-memory and with-KG agents."
     },
     {
       "id": "5.3",
@@ -400,8 +400,8 @@
       ],
       "acceptance": "Can retrieve and export evaluation results",
       "priority": 6,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created GET /api/evaluation/results endpoint with category and difficulty breakdowns, agent metrics comparison, and optional individual results. Created GET /api/evaluation/export endpoint supporting JSON and CSV formats for external analysis. Added getEvaluationStatsByDifficulty and getEvaluationDetailedStats query helpers."
     },
     {
       "id": "5.4",
@@ -415,8 +415,8 @@
       ],
       "acceptance": "Dashboard shows side-by-side metrics comparison",
       "priority": 7,
-      "passes": false,
-      "notes": ""
+      "passes": true,
+      "notes": "Completed 2026-02-02. Created 8 evaluation components: MetricCard (individual metric display), MetricsComparison (side-by-side metrics table), ComparisonChart (grouped bar charts for core metrics, category, difficulty), CategoryBreakdown (sortable tables by category and difficulty), ResultsTable (clickable results with detail modal), QuestionResult (individual question display), ExportButton/ExportDropdown (JSON/CSV export). EvaluationPanel combines all with tabbed interface (Overview, Charts, Breakdown, Results). All exported from @/components/evaluation."
     },
     {
       "id": "5.5",
