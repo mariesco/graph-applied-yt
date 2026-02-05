@@ -63,6 +63,10 @@ interface DemoPageState {
   isProcessingMessage: boolean;
   noMemoryTyping: boolean;
   withKGTyping: boolean;
+
+  // AI Config (from settings)
+  chatProvider: AIProvider;
+  chatModel: string;
 }
 
 const initialState: DemoPageState = {
@@ -84,6 +88,8 @@ const initialState: DemoPageState = {
   isProcessingMessage: false,
   noMemoryTyping: false,
   withKGTyping: false,
+  chatProvider: 'ollama',
+  chatModel: 'llama3.2:3b',
 };
 
 // ==================== Component ====================
@@ -91,6 +97,8 @@ const initialState: DemoPageState = {
 export default function DemoPage() {
   const [state, setState] = useState<DemoPageState>(initialState);
   const simulationIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const isProcessingRef = useRef(false);
+  const advanceSimulationRef = useRef<(() => void) | null>(null);
   const { isRecording, settings } = useRecordingMode();
 
   // Computed values
@@ -156,6 +164,22 @@ export default function DemoPage() {
     }
   }, []);
 
+  const fetchConfig = useCallback(async () => {
+    try {
+      const response = await fetch('/api/config');
+      const result = await response.json();
+      if (result.success && result.data?.aiProviders?.chat) {
+        return {
+          provider: result.data.aiProviders.chat.provider as AIProvider,
+          model: result.data.aiProviders.chat.model as string,
+        };
+      }
+    } catch (error) {
+      console.error('Failed to fetch config:', error);
+    }
+    return { provider: 'ollama' as AIProvider, model: 'llama3.2:3b' };
+  }, []);
+
   const fetchGraph = useCallback(async () => {
     try {
       const response = await fetch('/api/graph');
@@ -192,7 +216,7 @@ export default function DemoPage() {
             name: `Demo ${agentType} - ${datasetId}`,
             agentType,
             modelProvider: 'ollama' as AIProvider,
-            modelName: 'llama3.2:8b',
+            modelName: 'llama3.2:3b',
             datasetId,
           }),
         });
@@ -263,11 +287,16 @@ export default function DemoPage() {
   }, [fetchGraph, fetchGraphStats]);
 
   const processCurrentMessage = useCallback(async () => {
+    // Use ref for synchronous check to prevent race conditions
+    if (isProcessingRef.current) return;
     if (!currentDay || state.isProcessingMessage) return;
     if (state.currentMessageIndex >= currentDay.messages.length) return;
 
     const messageData = currentDay.messages[state.currentMessageIndex];
     if (!messageData || !state.noMemorySession || !state.withKGSession) return;
+
+    // Set ref immediately before async operations
+    isProcessingRef.current = true;
 
     setState((prev) => ({
       ...prev,
@@ -304,10 +333,13 @@ export default function DemoPage() {
         : null,
     }));
 
-    // Extract entities from user message (for KG agent)
-    await extractEntities(messageData.content);
+    // Run extraction in parallel with chat (don't block chat on extraction)
+    // The with-KG agent will use context from prior extractions
+    const extractionPromise = extractEntities(messageData.content).catch((err) => {
+      console.error('Entity extraction failed:', err);
+    });
 
-    // Send to both agents in parallel
+    // Send to both agents in parallel (don't wait for extraction)
     const [noMemoryResponse, withKGResponse] = await Promise.all([
       sendMessageToAgent(
         state.noMemorySession.id,
@@ -325,7 +357,11 @@ export default function DemoPage() {
       ),
     ]);
 
-    // Update state with responses
+    // Wait for extraction to complete in background (for next message's KG context)
+    await extractionPromise;
+
+    // Update state with responses, reset processing flag, and advance to next message
+    isProcessingRef.current = false;
     setState((prev) => ({
       ...prev,
       noMemorySession:
@@ -345,6 +381,8 @@ export default function DemoPage() {
       isProcessingMessage: false,
       noMemoryTyping: false,
       withKGTyping: false,
+      // Advance to next message after processing
+      currentMessageIndex: prev.currentMessageIndex + 1,
     }));
   }, [
     currentDay,
@@ -358,46 +396,42 @@ export default function DemoPage() {
   ]);
 
   const advanceSimulation = useCallback(() => {
-    if (!currentDataset || state.isProcessingMessage) return;
+    if (!currentDataset || state.isProcessingMessage || isProcessingRef.current) return;
 
     const currentDayData = currentDataset.days.find((d) => d.dayNumber === state.currentDay);
     if (!currentDayData) return;
 
-    // Check if we need to process current message first
+    // If there are more messages in current day, process the current one
     if (state.currentMessageIndex < currentDayData.messages.length) {
       processCurrentMessage();
       return;
     }
 
-    // Move to next message or day
-    if (state.currentMessageIndex + 1 < currentDayData.messages.length) {
-      // More messages in current day
+    // Current day is complete, move to next day
+    const currentDayIndex = currentDataset.days.findIndex(
+      (d) => d.dayNumber === state.currentDay
+    );
+    if (currentDayIndex + 1 < currentDataset.days.length) {
+      const nextDay = currentDataset.days[currentDayIndex + 1];
       setState((prev) => ({
         ...prev,
-        currentMessageIndex: prev.currentMessageIndex + 1,
+        currentDay: nextDay.dayNumber,
+        currentMessageIndex: 0,
       }));
     } else {
-      // Move to next day
-      const currentDayIndex = currentDataset.days.findIndex(
-        (d) => d.dayNumber === state.currentDay
-      );
-      if (currentDayIndex + 1 < currentDataset.days.length) {
-        const nextDay = currentDataset.days[currentDayIndex + 1];
-        setState((prev) => ({
-          ...prev,
-          currentDay: nextDay.dayNumber,
-          currentMessageIndex: 0,
-        }));
-      } else {
-        // Simulation complete
-        setState((prev) => ({ ...prev, simulationStatus: 'completed' }));
-        if (simulationIntervalRef.current) {
-          clearInterval(simulationIntervalRef.current);
-          simulationIntervalRef.current = null;
-        }
+      // Simulation complete
+      setState((prev) => ({ ...prev, simulationStatus: 'completed' }));
+      if (simulationIntervalRef.current) {
+        clearInterval(simulationIntervalRef.current);
+        simulationIntervalRef.current = null;
       }
     }
   }, [currentDataset, state.isProcessingMessage, state.currentDay, state.currentMessageIndex, processCurrentMessage]);
+
+  // Keep ref updated with latest advanceSimulation
+  useEffect(() => {
+    advanceSimulationRef.current = advanceSimulation;
+  }, [advanceSimulation]);
 
   // ==================== Control Handlers ====================
 
@@ -413,9 +447,10 @@ export default function DemoPage() {
 
     const intervalMs = Math.max(500, 3000 / state.speed);
     simulationIntervalRef.current = setInterval(() => {
-      advanceSimulation();
+      // Use ref to always get the latest advanceSimulation function
+      advanceSimulationRef.current?.();
     }, intervalMs);
-  }, [state.simulationStatus, state.speed, advanceSimulation]);
+  }, [state.simulationStatus, state.speed]);
 
   const handlePause = useCallback(() => {
     setState((prev) => ({ ...prev, simulationStatus: 'paused' }));
@@ -459,6 +494,9 @@ export default function DemoPage() {
       clearInterval(simulationIntervalRef.current);
       simulationIntervalRef.current = null;
     }
+
+    // Reset processing ref
+    isProcessingRef.current = false;
 
     setState((prev) => ({
       ...prev,
@@ -527,11 +565,11 @@ export default function DemoPage() {
         clearInterval(simulationIntervalRef.current);
         const intervalMs = Math.max(500, 3000 / newSpeed);
         simulationIntervalRef.current = setInterval(() => {
-          advanceSimulation();
+          advanceSimulationRef.current?.();
         }, intervalMs);
       }
     },
-    [state.simulationStatus, advanceSimulation]
+    [state.simulationStatus]
   );
 
   const handleDatasetChange = useCallback(
@@ -549,16 +587,9 @@ export default function DemoPage() {
         withKGSession: null,
       }));
 
-      // Reset graph and create new sessions
-      try {
-        await fetch('/api/graph/reset', {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ confirm: true }),
-        });
-      } catch (error) {
-        console.error('Failed to reset graph:', error);
-      }
+      // NOTE: We do NOT reset the graph when changing datasets.
+      // The knowledge graph persists across datasets - use the Reset button to clear it.
+      // This allows users to switch back to a previous dataset without losing graph data.
 
       const [noMemorySession, withKGSession, graph, graphStats] = await Promise.all([
         createSession('no_memory', datasetId),
@@ -587,11 +618,12 @@ export default function DemoPage() {
 
   useEffect(() => {
     const initialize = async () => {
-      const [datasets, healthStatus, graph, graphStats] = await Promise.all([
+      const [datasets, healthStatus, graph, graphStats, config] = await Promise.all([
         fetchDatasets(),
         fetchHealthStatus(),
         fetchGraph(),
         fetchGraphStats(),
+        fetchConfig(),
       ]);
 
       if (datasets.length > 0) {
@@ -610,6 +642,8 @@ export default function DemoPage() {
           graph,
           graphStats,
           systemStatus: healthStatus,
+          chatProvider: config.provider,
+          chatModel: config.model,
           isLoading: false,
           isInitialized: true,
         }));
@@ -618,6 +652,8 @@ export default function DemoPage() {
           ...prev,
           datasets: [],
           systemStatus: healthStatus,
+          chatProvider: config.provider,
+          chatModel: config.model,
           isLoading: false,
           isInitialized: true,
           error: 'No datasets available',
@@ -626,7 +662,7 @@ export default function DemoPage() {
     };
 
     initialize();
-  }, [fetchDatasets, fetchHealthStatus, fetchGraph, fetchGraphStats, createSession]);
+  }, [fetchDatasets, fetchHealthStatus, fetchGraph, fetchGraphStats, fetchConfig, createSession]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -675,9 +711,9 @@ export default function DemoPage() {
     : '';
 
   return (
-    <div className={`min-h-screen bg-gray-100 dark:bg-gray-900 flex flex-col ${recordingClasses}`}>
+    <div className={`h-screen bg-gray-100 dark:bg-gray-900 flex flex-col overflow-hidden ${recordingClasses}`}>
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4">
+      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 py-4 flex-shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <h1 className="text-xl font-bold text-gray-900 dark:text-white">Memory Agent Comparison</h1>
@@ -714,7 +750,7 @@ export default function DemoPage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-hidden">
+      <main className="flex-1 min-h-0 overflow-hidden">
         <SplitView
           leftTitle="Without Memory"
           centerTitle="With Knowledge Graph"
@@ -726,8 +762,8 @@ export default function DemoPage() {
               title="No Memory Agent"
               agentType="no_memory"
               messages={noMemoryMessages}
-              modelProvider="ollama"
-              modelName="llama3.2:8b"
+              modelProvider={state.chatProvider}
+              modelName={state.chatModel}
               tokensUsed={noMemoryTokens}
               isConnected={state.systemStatus !== 'unhealthy'}
               isLoading={state.isProcessingMessage}
@@ -742,8 +778,8 @@ export default function DemoPage() {
               title="Knowledge Graph Agent"
               agentType="with_kg"
               messages={withKGMessages}
-              modelProvider="ollama"
-              modelName="llama3.2:8b"
+              modelProvider={state.chatProvider}
+              modelName={state.chatModel}
               tokensUsed={withKGTokens}
               isConnected={state.systemStatus !== 'unhealthy'}
               isLoading={state.isProcessingMessage}

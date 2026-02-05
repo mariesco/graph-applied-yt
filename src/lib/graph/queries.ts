@@ -39,40 +39,60 @@ interface AGERelationResult {
 export async function getFullGraph(): Promise<KnowledgeGraph> {
   debugLog('graph', 'Fetching full graph');
 
-  // Get all nodes with their labels
-  const nodeQuery = 'MATCH (n) RETURN n, labels(n) as labels';
+  // Get all nodes with their labels and properties explicitly
+  // AGE stores properties inside the vertex structure, but we need to extract them properly
+  const nodeQuery = `
+    MATCH (n)
+    RETURN n.id as node_id, n.name as node_name, labels(n) as labels, properties(n) as props
+  `;
   const nodeResults = await executeCypher<{
-    n: AGENodeResult;
+    node_id: string;
+    node_name: string;
     labels: string[];
-  }>(nodeQuery, 'n agtype, labels agtype');
+    props: Record<string, unknown>;
+  }>(nodeQuery, 'node_id agtype, node_name agtype, labels agtype, props agtype');
 
-  // Get all relations
+  // Get all relations with explicit source/target IDs
   const relQuery = `
     MATCH (a)-[r]->(b)
-    RETURN r, type(r) as rel_type, a.id as source_id, b.id as target_id
+    RETURN id(r) as rel_id, type(r) as rel_type, a.id as source_id, b.id as target_id, properties(r) as props
   `;
   const relResults = await executeCypher<{
-    r: AGERelationResult;
+    rel_id: number;
     rel_type: string;
     source_id: string;
     target_id: string;
-  }>(relQuery, 'r agtype, rel_type agtype, source_id agtype, target_id agtype');
+    props: Record<string, unknown>;
+  }>(relQuery, 'rel_id agtype, rel_type agtype, source_id agtype, target_id agtype, props agtype');
 
-  // Parse nodes
+  // Parse nodes - use explicitly extracted properties
   const nodes: GraphNode[] = nodeResults.map((row) => {
     const nodeType = (row.labels?.[0] || 'Person') as NodeType;
-    return parseAGENode(row.n, nodeType);
+    const nodeId = String(row.node_id || '');
+    const nodeName = String(row.node_name || nodeId);
+    const props = row.props || {};
+
+    return {
+      id: nodeId,
+      type: nodeType,
+      name: nodeName,
+      properties: { ...props },
+      createdAt: props.created_at ? new Date(String(props.created_at)) : undefined,
+    };
   });
 
   // Parse relations
-  const relations: GraphRelation[] = relResults.map((row) =>
-    parseAGERelation(
-      row.r,
-      String(row.source_id),
-      String(row.target_id),
-      row.rel_type as RelationType
-    )
-  );
+  const relations: GraphRelation[] = relResults.map((row) => {
+    const props = row.props || {};
+    return {
+      id: String(row.rel_id),
+      source: String(row.source_id),
+      target: String(row.target_id),
+      type: row.rel_type as RelationType,
+      properties: { ...props },
+      createdAt: props.created_at ? new Date(String(props.created_at)) : undefined,
+    };
+  });
 
   debugLog('graph', 'Full graph fetched', {
     nodeCount: nodes.length,
@@ -128,23 +148,25 @@ export async function getContext(
 ): Promise<KnowledgeGraph> {
   debugLog('graph', 'Fetching context', { userId, depth });
 
-  // Get nodes within N hops of the user
+  // Get nodes within N hops of the user, explicitly extracting properties
   const nodeQuery = `
     MATCH (u:Person {id: '${escapeString(userId)}'})-[*1..${depth}]-(related)
-    RETURN DISTINCT related as n, labels(related) as labels
+    RETURN DISTINCT related.id as node_id, related.name as node_name, labels(related) as labels, properties(related) as props
     UNION
     MATCH (u:Person {id: '${escapeString(userId)}'})
-    RETURN u as n, labels(u) as labels
+    RETURN u.id as node_id, u.name as node_name, labels(u) as labels, properties(u) as props
   `;
 
   const nodeResults = await executeCypher<{
-    n: AGENodeResult;
+    node_id: string;
+    node_name: string;
     labels: string[];
-  }>(nodeQuery, 'n agtype, labels agtype');
+    props: Record<string, unknown>;
+  }>(nodeQuery, 'node_id agtype, node_name agtype, labels agtype, props agtype');
 
   // Build set of node IDs in context
   const nodeIds = new Set(
-    nodeResults.map((row) => String(row.n.properties?.id || row.n.id))
+    nodeResults.map((row) => String(row.node_id))
   );
 
   // Get relations between nodes in context
@@ -179,10 +201,20 @@ export async function getContext(
     }
   }
 
-  // Parse results
+  // Parse results - use explicitly extracted properties like getFullGraph
   const nodes: GraphNode[] = nodeResults.map((row) => {
     const nodeType = (row.labels?.[0] || 'Person') as NodeType;
-    return parseAGENode(row.n, nodeType);
+    const nodeId = String(row.node_id || '');
+    const nodeName = String(row.node_name || nodeId);
+    const props = row.props || {};
+
+    return {
+      id: nodeId,
+      type: nodeType,
+      name: nodeName,
+      properties: { ...props },
+      createdAt: props.created_at ? new Date(String(props.created_at)) : undefined,
+    };
   });
 
   const relations: GraphRelation[] = relResults.map((row) =>

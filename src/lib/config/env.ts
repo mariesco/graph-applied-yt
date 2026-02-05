@@ -6,7 +6,7 @@ import type { AIProvider, AIConfig, ProviderConfig } from '@/lib/types';
 
 // ============ Zod Schemas ============
 
-const aiProviderSchema = z.enum(['openai', 'anthropic', 'google', 'groq', 'ollama']);
+const aiProviderSchema = z.enum(['openai', 'anthropic', 'google', 'groq', 'ollama', 'fireworks']);
 
 // Helper to create boolean schemas with defaults
 // Since transforms happen after, defaults must match output type
@@ -25,7 +25,7 @@ const portSchema = z.coerce.number().min(1).max(65535);
 const envSchema = z.object({
   // AI Provider Configuration
   AI_PROVIDER: aiProviderSchema.default('ollama'),
-  AI_MODEL: z.string().default('llama3.2:8b'),
+  AI_MODEL: z.string().default('llama3.2:3b'),
 
   // Ollama Configuration
   OLLAMA_BASE_URL: z.string().url().default('http://localhost:11434'),
@@ -38,6 +38,7 @@ const envSchema = z.object({
   ANTHROPIC_API_KEY: z.string().optional(),
   GOOGLE_API_KEY: z.string().optional(),
   GROQ_API_KEY: z.string().optional(),
+  FIREWORKS_API_KEY: z.string().optional(),
 
   // Extraction Model
   EXTRACTION_PROVIDER: aiProviderSchema.optional(),
@@ -149,6 +150,8 @@ function getApiKey(provider: AIProvider): string | undefined {
       return env.GOOGLE_API_KEY;
     case 'groq':
       return env.GROQ_API_KEY;
+    case 'fireworks':
+      return env.FIREWORKS_API_KEY;
     case 'ollama':
       return undefined; // Ollama doesn't need an API key
   }

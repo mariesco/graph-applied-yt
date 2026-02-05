@@ -1,11 +1,11 @@
 // src/lib/ai/extraction.ts
 // Entity and relation extraction from user messages using LLM
 
-import { generateText, type LanguageModel } from 'ai';
-import { createAIModel, getExtractionConfig } from './provider';
+import { generateObject, type LanguageModel } from 'ai';
+import { z } from 'zod';
+import { createAIModel } from './provider';
 import {
   EXTRACTION_SYSTEM_PROMPT,
-  getExtractionUserPrompt,
   validateNodeType,
   validateRelationType,
   generateEntityId,
@@ -19,7 +19,63 @@ import type {
   ExtractedRelation,
   NodeType,
 } from '@/lib/types';
-import { debugLog } from '@/lib/config';
+import { debugLog, getRuntimeExtractionConfig } from '@/lib/config';
+
+// Zod schema for structured extraction output
+const nodeTypeEnum = z.enum([
+  'Person',
+  'Project',
+  'Company',
+  'Technology',
+  'Location',
+  'Preference',
+  'Event',
+  'Topic',
+]);
+
+const relationTypeEnum = z.enum([
+  'KNOWS',
+  'WORKS_WITH',
+  'WORKS_AT',
+  'OWNS',
+  'USES',
+  'LOCATED_IN',
+  'PREFERS',
+  'MANAGES',
+  'PARTICIPATES_IN',
+  'INTERESTED_IN',
+  'SCHEDULED_FOR',
+  'CONNECTED_THROUGH',
+  'CONTAINS',
+]);
+
+// Schema for additional properties - Gemini requires concrete types, not z.unknown()
+const propertiesSchema = z.object({
+  description: z.string().optional().describe('Optional description'),
+  value: z.string().optional().describe('Optional value'),
+  date: z.string().optional().describe('Optional date in ISO format'),
+  location: z.string().optional().describe('Optional location'),
+  url: z.string().optional().describe('Optional URL'),
+}).optional().describe('Additional properties (all fields optional)');
+
+const extractionSchema = z.object({
+  entities: z.array(
+    z.object({
+      id: z.string().describe('Unique identifier for the entity (lowercase, underscores)'),
+      type: nodeTypeEnum.describe('Type of entity'),
+      name: z.string().describe('Human-readable display name'),
+      properties: propertiesSchema,
+    })
+  ),
+  relationships: z.array(
+    z.object({
+      from: z.string().describe('Source entity ID'),
+      to: z.string().describe('Target entity ID'),
+      type: relationTypeEnum.describe('Type of relationship'),
+      properties: propertiesSchema,
+    })
+  ),
+});
 
 /**
  * Result of extracting and inserting entities into the graph.
@@ -33,6 +89,7 @@ export interface ExtractionInsertResult {
 
 /**
  * Extracts entities and relationships from a message using LLM.
+ * Uses structured output (generateObject) for reliable JSON responses.
  *
  * @param message - The user message to extract from
  * @param config - Optional AI configuration override
@@ -42,29 +99,71 @@ export async function extractEntities(
   message: string,
   config?: AIConfig
 ): Promise<ExtractionResult> {
-  const aiConfig = config ?? getExtractionConfig();
+  const aiConfig = config ?? getRuntimeExtractionConfig();
 
   debugLog('extraction', `Extracting from message: "${message.slice(0, 100)}..."`);
   debugLog('extraction', `Using ${aiConfig.provider}/${aiConfig.model}`);
 
   const model = createAIModel(aiConfig) as LanguageModel;
 
-  const result = await generateText({
-    model,
-    system: EXTRACTION_SYSTEM_PROMPT,
-    messages: [{ role: 'user', content: getExtractionUserPrompt(message) }],
-    temperature: 0.1, // Low temperature for consistent extraction
-    maxOutputTokens: 2048,
-  });
+  try {
+    const result = await generateObject({
+      model,
+      schema: extractionSchema,
+      system: EXTRACTION_SYSTEM_PROMPT,
+      prompt: `Extract entities and relationships from this user message:\n\n"${message}"\n\nRemember:\n- The user speaking is always id "user" with type "Person"\n- Only extract what is explicitly stated`,
+      temperature: 0.1, // Low temperature for consistent extraction
+    });
 
-  debugLog('extraction', 'Raw LLM response:', result.text);
+    debugLog('extraction', 'Structured extraction result:', result.object);
 
-  // Parse the response
-  const parsed = parseExtractionResponse(result.text);
+    // Helper to convert properties, filtering out undefined values
+    const cleanProperties = (props: typeof result.object.entities[0]['properties']): Record<string, unknown> => {
+      if (!props) return {};
+      const clean: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(props)) {
+        if (value !== undefined && value !== null && value !== '') {
+          clean[key] = value;
+        }
+      }
+      return clean;
+    };
 
-  debugLog('extraction', `Extracted ${parsed.entities.length} entities, ${parsed.relationships.length} relationships`);
+    // Convert to ExtractionResult format
+    const entities: ExtractedEntity[] = result.object.entities.map((e) => ({
+      id: e.id || generateEntityId(e.name, e.type),
+      type: e.type as NodeType,
+      name: e.name,
+      properties: cleanProperties(e.properties),
+      isNew: false,
+    }));
 
-  return parsed;
+    const relationships: ExtractedRelation[] = result.object.relationships.map((r) => ({
+      from: r.from,
+      to: r.to,
+      type: r.type as ExtractedRelation['type'],
+      properties: cleanProperties(r.properties),
+      isNew: false,
+    }));
+
+    debugLog('extraction', `Extracted ${entities.length} entities, ${relationships.length} relationships`);
+
+    return { entities, relationships, raw: JSON.stringify(result.object) };
+  } catch (error) {
+    debugLog('extraction', 'Structured extraction failed, falling back to text parsing:', error);
+
+    // Fallback: try with generateText if generateObject fails
+    const { generateText } = await import('ai');
+    const textResult = await generateText({
+      model,
+      system: EXTRACTION_SYSTEM_PROMPT,
+      prompt: `Extract entities and relationships from this user message:\n\n"${message}"\n\nRemember:\n- The user speaking is always id "user" with type "Person"\n- Only extract what is explicitly stated\n- Return only valid JSON`,
+      temperature: 0.1,
+    });
+
+    debugLog('extraction', 'Fallback raw response:', textResult.text);
+    return parseExtractionResponse(textResult.text);
+  }
 }
 
 /**

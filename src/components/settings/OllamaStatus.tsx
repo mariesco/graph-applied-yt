@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useState, useEffect, useCallback, type HTMLAttributes } from 'react';
+import { forwardRef, useState, useEffect, useCallback, useRef, type HTMLAttributes } from 'react';
 import { Badge, Button } from '@/components/ui';
 
 export interface OllamaStatusProps extends HTMLAttributes<HTMLDivElement> {
@@ -34,6 +34,10 @@ export const OllamaStatus = forwardRef<HTMLDivElement, OllamaStatusProps>(
     const [isLoading, setIsLoading] = useState(true);
     const [isExpanded, setIsExpanded] = useState(false);
 
+    // Use ref to avoid infinite loop with callback dependency
+    const onStatusChangeRef = useRef(onStatusChange);
+    onStatusChangeRef.current = onStatusChange;
+
     const checkOllamaStatus = useCallback(async () => {
       setIsLoading(true);
       try {
@@ -49,7 +53,7 @@ export const OllamaStatus = forwardRef<HTMLDivElement, OllamaStatusProps>(
         };
 
         setStatus(health);
-        onStatusChange?.(health.available, health.models);
+        onStatusChangeRef.current?.(health.available, health.models);
       } catch (error) {
         const health: OllamaHealth = {
           available: false,
@@ -57,11 +61,11 @@ export const OllamaStatus = forwardRef<HTMLDivElement, OllamaStatusProps>(
           error: error instanceof Error ? error.message : 'Unknown error',
         };
         setStatus(health);
-        onStatusChange?.(false, []);
+        onStatusChangeRef.current?.(false, []);
       } finally {
         setIsLoading(false);
       }
-    }, [onStatusChange]);
+    }, []);
 
     useEffect(() => {
       checkOllamaStatus();
@@ -89,14 +93,14 @@ export const OllamaStatus = forwardRef<HTMLDivElement, OllamaStatusProps>(
 
     // Full mode: show detailed status with models
     return (
-      <div ref={ref} className={`rounded-lg border bg-white ${className}`} {...props}>
+      <div ref={ref} className={`rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 ${className}`} {...props}>
         <div className="p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               {/* Ollama Icon */}
-              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center">
+              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
                 <svg
-                  className="w-6 h-6 text-gray-600"
+                  className="w-6 h-6 text-gray-600 dark:text-gray-300"
                   viewBox="0 0 24 24"
                   fill="currentColor"
                 >
@@ -104,8 +108,8 @@ export const OllamaStatus = forwardRef<HTMLDivElement, OllamaStatusProps>(
                 </svg>
               </div>
               <div>
-                <h3 className="font-medium text-gray-900">Ollama Status</h3>
-                <p className="text-sm text-gray-500">Local model inference</p>
+                <h3 className="font-medium text-gray-900 dark:text-gray-100">Ollama Status</h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Local model inference</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -142,11 +146,11 @@ export const OllamaStatus = forwardRef<HTMLDivElement, OllamaStatusProps>(
 
           {/* Error message */}
           {status?.error && !status.available && (
-            <div className="mt-3 p-3 rounded-md bg-red-50 text-red-700 text-sm">
+            <div className="mt-3 p-3 rounded-md bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-sm">
               <p className="font-medium">Connection Error</p>
               <p className="text-xs mt-1">{status.error}</p>
               <p className="text-xs mt-2">
-                Make sure Ollama is running: <code className="bg-red-100 px-1 rounded">ollama serve</code>
+                Make sure Ollama is running: <code className="bg-red-100 dark:bg-red-800 px-1 rounded">ollama serve</code>
               </p>
             </div>
           )}
@@ -155,7 +159,7 @@ export const OllamaStatus = forwardRef<HTMLDivElement, OllamaStatusProps>(
           {showModels && status?.available && status.models.length > 0 && (
             <div className="mt-3">
               <button
-                className="flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900"
+                className="flex items-center gap-1 text-sm text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-gray-100"
                 onClick={() => setIsExpanded(!isExpanded)}
               >
                 <svg
@@ -172,9 +176,9 @@ export const OllamaStatus = forwardRef<HTMLDivElement, OllamaStatusProps>(
               {isExpanded && (
                 <div className="mt-2 pl-5 space-y-1">
                   {status.models.map((model) => (
-                    <div key={model} className="text-sm text-gray-600 flex items-center gap-2">
+                    <div key={model} className="text-sm text-gray-600 dark:text-gray-300 flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-green-500" />
-                      <code className="bg-gray-100 px-2 py-0.5 rounded">{model}</code>
+                      <code className="bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded text-gray-800 dark:text-gray-200">{model}</code>
                     </div>
                   ))}
                 </div>
@@ -184,23 +188,23 @@ export const OllamaStatus = forwardRef<HTMLDivElement, OllamaStatusProps>(
 
           {/* No models warning */}
           {status?.available && status.models.length === 0 && (
-            <div className="mt-3 p-3 rounded-md bg-yellow-50 text-yellow-700 text-sm">
+            <div className="mt-3 p-3 rounded-md bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 text-sm">
               <p className="font-medium">No Models Found</p>
               <p className="text-xs mt-1">
-                Pull a model: <code className="bg-yellow-100 px-1 rounded">ollama pull llama3.2:8b</code>
+                Pull a model: <code className="bg-yellow-100 dark:bg-yellow-800 px-1 rounded">ollama pull llama3.2:8b</code>
               </p>
             </div>
           )}
 
           {/* Offline help */}
           {!status?.available && !status?.error && !isLoading && (
-            <div className="mt-3 p-3 rounded-md bg-gray-50 text-gray-700 text-sm">
+            <div className="mt-3 p-3 rounded-md bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-200 text-sm">
               <p className="font-medium">Ollama Not Running</p>
               <p className="text-xs mt-1">
-                Start Ollama: <code className="bg-gray-200 px-1 rounded">ollama serve</code>
+                Start Ollama: <code className="bg-gray-200 dark:bg-gray-600 px-1 rounded">ollama serve</code>
               </p>
               <p className="text-xs mt-1">
-                Or install from: <a href="https://ollama.ai" className="text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer">ollama.ai</a>
+                Or install from: <a href="https://ollama.ai" className="text-blue-600 dark:text-blue-400 hover:underline" target="_blank" rel="noopener noreferrer">ollama.ai</a>
               </p>
             </div>
           )}

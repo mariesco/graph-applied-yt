@@ -62,7 +62,7 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
     <div
       ref={ref}
       role="tablist"
-      className={`flex border-b border-gray-200 ${className}`}
+      className={`flex border-b border-gray-200 dark:border-gray-700 ${className}`}
     >
       {children}
     </div>
@@ -97,8 +97,8 @@ export const TabTrigger = forwardRef<HTMLButtonElement, TabTriggerProps>(
           px-4 py-2 text-sm font-medium transition-colors border-b-2 -mb-px
           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-inset
           ${isActive
-            ? 'text-blue-600 border-blue-600'
-            : 'text-gray-500 border-transparent hover:text-gray-700 hover:border-gray-300'
+            ? 'text-blue-600 dark:text-blue-400 border-blue-600 dark:border-blue-400'
+            : 'text-gray-500 dark:text-gray-400 border-transparent hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600'
           }
           ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
           ${className}

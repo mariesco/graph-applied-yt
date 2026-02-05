@@ -22,12 +22,12 @@ import type { AIConfig } from '@/lib/types';
  *
  * To run these tests:
  * 1. Start services: `docker compose up -d`
- * 2. Pull a test model: `ollama pull llama3.2:1b`
+ * 2. Pull a test model: `ollama pull llama3.2:3b`
  * 3. Run: `npm test -- tests/integration/extraction.test.ts`
  */
 
 // Test model configuration
-const TEST_MODEL = process.env.OLLAMA_TEST_MODEL || 'llama3.2:1b';
+const TEST_MODEL = process.env.OLLAMA_TEST_MODEL || 'llama3.2:3b';
 const TEST_CONFIG: AIConfig = {
   provider: 'ollama',
   model: TEST_MODEL,

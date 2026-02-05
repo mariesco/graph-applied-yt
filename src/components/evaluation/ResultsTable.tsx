@@ -26,9 +26,9 @@ export interface ResultsTableProps extends Omit<HTMLAttributes<HTMLDivElement>, 
 }
 
 const DIFFICULTY_COLORS: Record<QuestionDifficulty, string> = {
-  easy: 'bg-green-100 text-green-800',
-  medium: 'bg-yellow-100 text-yellow-800',
-  hard: 'bg-red-100 text-red-800',
+  easy: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+  medium: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+  hard: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
 };
 
 const formatScore = (score: number): string => score.toFixed(1);
@@ -49,21 +49,21 @@ const QuestionDetail = ({
       <div className="space-y-4">
         {/* Question Info */}
         <div>
-          <h4 className="text-sm font-medium text-gray-500 mb-1">Question</h4>
-          <p className="text-sm text-gray-900">{result.question}</p>
+          <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Question</h4>
+          <p className="text-sm text-gray-900 dark:text-gray-100">{result.question}</p>
         </div>
 
         {/* Expected Answer */}
         <div>
-          <h4 className="text-sm font-medium text-gray-500 mb-1">Expected Answer</h4>
-          <p className="text-sm text-gray-900 bg-green-50 p-2 rounded">{result.expectedAnswer}</p>
+          <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Expected Answer</h4>
+          <p className="text-sm text-gray-900 dark:text-gray-100 bg-green-50 dark:bg-green-900/20 p-2 rounded">{result.expectedAnswer}</p>
         </div>
 
         {/* Agent Answer */}
         <div>
-          <h4 className="text-sm font-medium text-gray-500 mb-1">Agent Answer</h4>
+          <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Agent Answer</h4>
           <p
-            className={`text-sm text-gray-900 p-2 rounded ${result.isCorrect ? 'bg-green-50' : 'bg-red-50'}`}
+            className={`text-sm text-gray-900 dark:text-gray-100 p-2 rounded ${result.isCorrect ? 'bg-green-50 dark:bg-green-900/20' : 'bg-red-50 dark:bg-red-900/20'}`}
           >
             {result.agentAnswer}
           </p>
@@ -78,29 +78,29 @@ const QuestionDetail = ({
             { label: 'Hallucination', value: result.scores.hallucination },
             { label: 'Total', value: result.scores.total, highlight: true },
           ].map(({ label, value, highlight }) => (
-            <div key={label} className={`text-center p-2 rounded ${highlight ? 'bg-blue-50' : 'bg-gray-50'}`}>
-              <div className={`text-lg font-bold ${highlight ? 'text-blue-600' : 'text-gray-700'}`}>
+            <div key={label} className={`text-center p-2 rounded ${highlight ? 'bg-blue-50 dark:bg-blue-900/20' : 'bg-gray-50 dark:bg-gray-800'}`}>
+              <div className={`text-lg font-bold ${highlight ? 'text-blue-600 dark:text-blue-400' : 'text-gray-700 dark:text-gray-300'}`}>
                 {formatScore(value)}
               </div>
-              <div className="text-xs text-gray-500">{label}</div>
+              <div className="text-xs text-gray-500 dark:text-gray-400">{label}</div>
             </div>
           ))}
         </div>
 
         {/* Judge Explanation */}
         <div>
-          <h4 className="text-sm font-medium text-gray-500 mb-1">Judge Explanation</h4>
-          <p className="text-sm text-gray-700 bg-gray-50 p-2 rounded">{result.explanation}</p>
+          <h4 className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Judge Explanation</h4>
+          <p className="text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 p-2 rounded">{result.explanation}</p>
         </div>
 
         {/* Metadata */}
-        <div className="flex items-center gap-4 pt-2 border-t border-gray-200">
+        <div className="flex items-center gap-4 pt-2 border-t border-gray-200 dark:border-gray-700">
           <Badge size="sm">{result.category}</Badge>
           <Badge size="sm" className={DIFFICULTY_COLORS[result.difficulty]}>
             {result.difficulty}
           </Badge>
-          <span className="text-xs text-gray-500">{result.tokensUsed} tokens</span>
-          <span className="text-xs text-gray-500">{result.latencyMs}ms</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">{result.tokensUsed} tokens</span>
+          <span className="text-xs text-gray-500 dark:text-gray-400">{result.latencyMs}ms</span>
         </div>
       </div>
     </Dialog>
@@ -123,7 +123,7 @@ export const ResultsTable = forwardRef<HTMLDivElement, ResultsTableProps>(
     if (results.length === 0) {
       return (
         <Card ref={ref} className={className} {...props}>
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-gray-500 dark:text-gray-400">
             <p className="text-sm">No evaluation results available</p>
           </div>
         </Card>
@@ -136,7 +136,7 @@ export const ResultsTable = forwardRef<HTMLDivElement, ResultsTableProps>(
           <CardHeader className="px-4 pt-4">
             <div className="flex items-center justify-between">
               <CardTitle>{title}</CardTitle>
-              <span className="text-sm text-gray-500">{results.length} results</span>
+              <span className="text-sm text-gray-500 dark:text-gray-400">{results.length} results</span>
             </div>
           </CardHeader>
           <CardContent className="px-0 pb-0">
@@ -158,9 +158,9 @@ export const ResultsTable = forwardRef<HTMLDivElement, ResultsTableProps>(
                     className="cursor-pointer"
                     onClick={() => handleRowClick(result)}
                   >
-                    <TableCell className="text-gray-500">{index + 1}</TableCell>
+                    <TableCell className="text-gray-500 dark:text-gray-400">{index + 1}</TableCell>
                     <TableCell>
-                      <span className="line-clamp-1" title={result.question}>
+                      <span className="line-clamp-1 text-gray-900 dark:text-gray-100" title={result.question}>
                         {result.question}
                       </span>
                     </TableCell>
@@ -187,7 +187,7 @@ export const ResultsTable = forwardRef<HTMLDivElement, ResultsTableProps>(
               </TableBody>
             </Table>
             {hasMore && (
-              <div className="text-center py-3 border-t border-gray-200">
+              <div className="text-center py-3 border-t border-gray-200 dark:border-gray-700">
                 <Button variant="ghost" size="sm">
                   Show all {results.length} results
                 </Button>

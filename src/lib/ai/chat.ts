@@ -2,9 +2,9 @@
 // Chat functionality using Vercel AI SDK
 
 import { generateText, type LanguageModel } from 'ai';
-import { createAIModel, getChatConfig } from './provider';
+import { createAIModel } from './provider';
 import type { AIConfig } from '@/lib/types';
-import { debugLog } from '@/lib/config';
+import { debugLog, getRuntimeChatConfig } from '@/lib/config';
 
 /**
  * System prompt for the no-memory agent.
@@ -59,7 +59,7 @@ export async function generateChatResponse(
   config?: AIConfig
 ): Promise<ChatCompletionResult> {
   const startTime = Date.now();
-  const aiConfig = config ?? getChatConfig();
+  const aiConfig = config ?? getRuntimeChatConfig();
 
   debugLog('chat', `Generating response with ${aiConfig.provider}/${aiConfig.model}`);
   debugLog('chat', `Messages: ${messages.length}, System prompt length: ${systemPrompt.length}`);
@@ -75,7 +75,7 @@ export async function generateChatResponse(
       content: m.content,
     })),
     temperature: aiConfig.temperature ?? 0.7,
-    maxOutputTokens: aiConfig.maxTokens ?? 1024,
+    maxOutputTokens: aiConfig.maxTokens ?? 512, // Reduced from 1024 for faster responses
   });
 
   const latencyMs = Date.now() - startTime;

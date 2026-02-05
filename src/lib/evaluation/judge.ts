@@ -49,16 +49,90 @@ export interface JudgeOptions {
 }
 
 /**
- * Parses JSON from LLM response, handling markdown code blocks.
+ * Attempts to extract scores manually from text when JSON parsing fails.
+ */
+function extractScoresManually(text: string): Record<string, unknown> | null {
+  const scores: Record<string, number> = {};
+
+  // Try to find score patterns like "precision": 7 or precision: 7 or Precision: 7/10
+  const scorePatterns = [
+    { key: 'precision', pattern: /precision["\s:]+(\d+(?:\.\d+)?)/i },
+    { key: 'completeness', pattern: /completeness["\s:]+(\d+(?:\.\d+)?)/i },
+    { key: 'relevance', pattern: /relevance["\s:]+(\d+(?:\.\d+)?)/i },
+    { key: 'hallucination', pattern: /hallucination["\s:]+(\d+(?:\.\d+)?)/i },
+  ];
+
+  let foundAny = false;
+  for (const { key, pattern } of scorePatterns) {
+    const match = text.match(pattern);
+    if (match) {
+      scores[key] = Math.min(10, Math.max(0, parseFloat(match[1])));
+      foundAny = true;
+    }
+  }
+
+  if (!foundAny) {
+    return null;
+  }
+
+  // Try to find isCorrect
+  const isCorrectMatch = text.match(/isCorrect["\s:]+(\w+)/i);
+  const isCorrect = isCorrectMatch
+    ? isCorrectMatch[1].toLowerCase() === 'true'
+    : (scores.precision || 0) >= 6;
+
+  // Try to find explanation
+  const explanationMatch = text.match(/explanation["\s:]+["']?([^"'\n}]+)/i);
+  const explanation = explanationMatch ? explanationMatch[1].trim() : 'Extracted from unstructured response';
+
+  return {
+    scores: {
+      precision: scores.precision || 0,
+      completeness: scores.completeness || 0,
+      relevance: scores.relevance || 0,
+      hallucination: scores.hallucination || 0,
+    },
+    isCorrect,
+    explanation,
+  };
+}
+
+/**
+ * Parses JSON from LLM response, handling various formats including:
+ * - Markdown code blocks (```json ... ```)
+ * - Thinking tokens/preamble text
+ * - Extra text after JSON
  */
 function parseJudgeJSON(text: string): unknown {
-  // Remove markdown code blocks if present
   let cleaned = text.trim();
 
-  // Handle ```json or ``` blocks
-  const jsonBlockMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/);
-  if (jsonBlockMatch) {
-    cleaned = jsonBlockMatch[1].trim();
+  // Remove common thinking/reasoning prefixes
+  const thinkingPatterns = [
+    /^<think>[\s\S]*?<\/think>/i,
+    /^<thinking>[\s\S]*?<\/thinking>/i,
+    /^```thinking[\s\S]*?```/i,
+    /^Let me evaluate[\s\S]*?(?=\{)/i,
+    /^I'll evaluate[\s\S]*?(?=\{)/i,
+    /^Here's my evaluation[\s\S]*?(?=\{)/i,
+    /^Based on[\s\S]*?(?=\{)/i,
+  ];
+
+  for (const pattern of thinkingPatterns) {
+    cleaned = cleaned.replace(pattern, '').trim();
+  }
+
+  // Handle ```json or ``` blocks - try multiple patterns
+  const codeBlockPatterns = [
+    /```json\s*([\s\S]*?)```/i,
+    /```\s*([\s\S]*?)```/,
+  ];
+
+  for (const pattern of codeBlockPatterns) {
+    const match = cleaned.match(pattern);
+    if (match && match[1] && match[1].includes('{')) {
+      cleaned = match[1].trim();
+      break;
+    }
   }
 
   // Remove any leading/trailing whitespace or newlines
@@ -71,7 +145,23 @@ function parseJudgeJSON(text: string): unknown {
     cleaned = cleaned.slice(startIndex, endIndex + 1);
   }
 
-  return JSON.parse(cleaned);
+  // Try parsing
+  try {
+    return JSON.parse(cleaned);
+  } catch {
+    // Try to fix common JSON issues - replace single quotes with double quotes
+    const fixedQuotes = cleaned.replace(/'/g, '"');
+    try {
+      return JSON.parse(fixedQuotes);
+    } catch {
+      // Try extracting scores manually with regex
+      const manualParsed = extractScoresManually(text);
+      if (manualParsed) {
+        return manualParsed;
+      }
+      throw new Error('Unable to parse JSON from response');
+    }
+  }
 }
 
 /**
@@ -291,6 +381,7 @@ export function calculateAggregateMetrics(results: JudgeResult[]): {
   averageRelevance: number;
   averageHallucination: number;
   hallucinationRate: number;
+  responseQuality: number;
   totalTokensUsed: number;
   averageLatencyMs: number;
 } {
@@ -304,6 +395,7 @@ export function calculateAggregateMetrics(results: JudgeResult[]): {
       averageRelevance: 0,
       averageHallucination: 0,
       hallucinationRate: 0,
+      responseQuality: 0,
       totalTokensUsed: 0,
       averageLatencyMs: 0,
     };
@@ -324,6 +416,9 @@ export function calculateAggregateMetrics(results: JudgeResult[]): {
   // Hallucination rate: percentage of responses with significant hallucination (score < 6)
   const hallucinatingResponses = results.filter((r) => r.scores.hallucination < 6).length;
 
+  // Response quality: average of precision, completeness, relevance (0-10 scale)
+  const responseQuality = (avgPrecision + avgCompleteness + avgRelevance) / 3;
+
   return {
     totalQuestions: results.length,
     correctAnswers,
@@ -333,6 +428,7 @@ export function calculateAggregateMetrics(results: JudgeResult[]): {
     averageRelevance: Math.round(avgRelevance * 100) / 100,
     averageHallucination: Math.round(avgHallucination * 100) / 100,
     hallucinationRate: (hallucinatingResponses / results.length) * 100,
+    responseQuality: Math.round(responseQuality * 100) / 100,
     totalTokensUsed: totalTokens,
     averageLatencyMs: Math.round(totalLatency / results.length),
   };

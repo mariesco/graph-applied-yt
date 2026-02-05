@@ -59,20 +59,20 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <header className="bg-white border-b">
+      <header className="bg-white dark:bg-gray-800 border-b dark:border-gray-700">
         <div className="max-w-4xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link href="/" className="text-gray-500 hover:text-gray-700">
+              <Link href="/" className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
               </Link>
               <div>
-                <h1 className="text-xl font-semibold text-gray-900">Settings</h1>
-                <p className="text-sm text-gray-500">Configure AI providers and models</p>
+                <h1 className="text-xl font-semibold text-gray-900 dark:text-gray-100">Settings</h1>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Configure AI providers and models</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -111,10 +111,10 @@ export default function SettingsPage() {
             {/* System Status Card */}
             <Card>
               <CardContent className="p-4">
-                <h3 className="font-medium text-gray-900 mb-3">System Status</h3>
+                <h3 className="font-medium text-gray-900 dark:text-gray-100 mb-3">System Status</h3>
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">Database</span>
+                    <span className="text-gray-600 dark:text-gray-300">Database</span>
                     {isLoadingHealth ? (
                       <Badge size="sm" variant="default">...</Badge>
                     ) : health?.database ? (
@@ -124,7 +124,7 @@ export default function SettingsPage() {
                     )}
                   </div>
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">Knowledge Graph</span>
+                    <span className="text-gray-600 dark:text-gray-300">Knowledge Graph</span>
                     {isLoadingHealth ? (
                       <Badge size="sm" variant="default">...</Badge>
                     ) : health?.graphDatabase ? (
@@ -134,7 +134,7 @@ export default function SettingsPage() {
                     )}
                   </div>
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">Ollama</span>
+                    <span className="text-gray-600 dark:text-gray-300">Ollama</span>
                     {isLoadingHealth ? (
                       <Badge size="sm" variant="default">...</Badge>
                     ) : health?.ollama ? (
@@ -150,7 +150,7 @@ export default function SettingsPage() {
             {/* Quick Links */}
             <Card>
               <CardContent className="p-4">
-                <h3 className="font-medium text-gray-900 mb-3">Quick Links</h3>
+                <h3 className="font-medium text-gray-900 dark:text-gray-100 mb-3">Quick Links</h3>
                 <div className="space-y-2">
                   <Link href="/demo" className="block">
                     <Button variant="outline" size="sm" className="w-full justify-start">
@@ -198,20 +198,20 @@ export default function SettingsPage() {
             {isOllamaAvailable && ollamaModels.length > 0 && (
               <Card>
                 <CardContent className="p-4">
-                  <h3 className="font-medium text-gray-900 mb-3">
+                  <h3 className="font-medium text-gray-900 dark:text-gray-100 mb-3">
                     Available Models ({ollamaModels.length})
                   </h3>
                   <div className="space-y-2 max-h-48 overflow-y-auto">
                     {ollamaModels.map((model) => (
                       <div
                         key={model.name}
-                        className="flex items-center justify-between text-sm py-1 px-2 rounded bg-gray-50"
+                        className="flex items-center justify-between text-sm py-1 px-2 rounded bg-gray-50 dark:bg-gray-700"
                       >
                         <div className="flex items-center gap-2">
                           <span className="w-2 h-2 rounded-full bg-green-500" />
-                          <code className="text-xs">{model.name}</code>
+                          <code className="text-xs text-gray-800 dark:text-gray-200">{model.name}</code>
                         </div>
-                        <span className="text-xs text-gray-500">
+                        <span className="text-xs text-gray-500 dark:text-gray-400">
                           {formatBytes(model.size)}
                         </span>
                       </div>
@@ -224,20 +224,20 @@ export default function SettingsPage() {
             {/* Help Card */}
             <Card>
               <CardContent className="p-4">
-                <h3 className="font-medium text-gray-900 mb-3">Help</h3>
-                <div className="text-sm text-gray-600 space-y-2">
+                <h3 className="font-medium text-gray-900 dark:text-gray-100 mb-3">Help</h3>
+                <div className="text-sm text-gray-600 dark:text-gray-300 space-y-2">
                   <p>
-                    <strong>Chat Model:</strong> Used for conversations with both agents.
+                    <strong className="text-gray-800 dark:text-gray-200">Chat Model:</strong> Used for conversations with both agents.
                   </p>
                   <p>
-                    <strong>Extraction Model:</strong> Extracts entities and relationships from user messages.
+                    <strong className="text-gray-800 dark:text-gray-200">Extraction Model:</strong> Extracts entities and relationships from user messages.
                   </p>
                   <p>
-                    <strong>Evaluation Model:</strong> Acts as the judge for evaluating agent responses.
+                    <strong className="text-gray-800 dark:text-gray-200">Evaluation Model:</strong> Acts as the judge for evaluating agent responses.
                   </p>
                 </div>
-                <div className="mt-4 p-3 bg-blue-50 rounded-md">
-                  <p className="text-xs text-blue-700">
+                <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-900/30 rounded-md">
+                  <p className="text-xs text-blue-700 dark:text-blue-300">
                     <strong>Tip:</strong> For best results, use a capable model for evaluation (like GPT-4 or Claude) even if using local models for chat.
                   </p>
                 </div>

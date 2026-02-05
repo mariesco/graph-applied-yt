@@ -3,7 +3,7 @@
 
 // ============ AI Provider Types ============
 
-export type AIProvider = 'openai' | 'anthropic' | 'google' | 'groq' | 'ollama';
+export type AIProvider = 'openai' | 'anthropic' | 'google' | 'groq' | 'ollama' | 'fireworks';
 
 export interface AIConfig {
   provider: AIProvider;
@@ -225,6 +225,8 @@ export interface EvaluationMetrics {
   averageRelevance: number;
   averageHallucination: number;
   hallucinationRate: number;
+  /** Response quality score (0-10): average of precision, completeness, relevance */
+  responseQuality: number;
   totalTokensUsed: number;
   averageLatencyMs: number;
   byCategory: Partial<Record<QuestionCategory, CategoryMetrics>>;

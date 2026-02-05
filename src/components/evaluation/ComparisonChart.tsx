@@ -47,23 +47,23 @@ const GroupedBar = ({
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-gray-600">{label}</span>
+        <span className="text-xs font-medium text-gray-600 dark:text-gray-400">{label}</span>
         <div className="flex items-center gap-2 text-xs">
-          <span className="text-red-600">{(noMemory * 100).toFixed(0)}%</span>
-          <span className="text-gray-400">/</span>
-          <span className="text-green-600">{(withKG * 100).toFixed(0)}%</span>
+          <span className="text-red-600 dark:text-red-400">{(noMemory * 100).toFixed(0)}%</span>
+          <span className="text-gray-400 dark:text-gray-500">/</span>
+          <span className="text-green-600 dark:text-green-400">{(withKG * 100).toFixed(0)}%</span>
         </div>
       </div>
       <div className="flex gap-1">
         {/* No Memory bar */}
-        <div className="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden">
+        <div className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-full h-3 overflow-hidden">
           <div
             className="h-full bg-red-500 rounded-full transition-all duration-500"
             style={{ width: `${noMemoryPercent}%` }}
           />
         </div>
         {/* With KG bar */}
-        <div className="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden">
+        <div className="flex-1 bg-gray-100 dark:bg-gray-700 rounded-full h-3 overflow-hidden">
           <div
             className="h-full bg-green-500 rounded-full transition-all duration-500"
             style={{ width: `${withKGPercent}%` }}
@@ -98,7 +98,7 @@ const VerticalGroupedBars = ({ data }: { data: BarData[] }) => {
                 title={`With KG: ${(item.withKG * 100).toFixed(1)}%`}
               />
             </div>
-            <span className="text-xs text-gray-500 text-center truncate max-w-full" title={item.label}>
+            <span className="text-xs text-gray-500 dark:text-gray-400 text-center truncate max-w-full" title={item.label}>
               {item.label.slice(0, 3)}
             </span>
           </div>
@@ -112,11 +112,11 @@ const Legend = () => (
   <div className="flex items-center justify-center gap-4 mt-4">
     <div className="flex items-center gap-1">
       <div className="w-3 h-3 rounded bg-red-500" />
-      <span className="text-xs text-gray-600">No Memory</span>
+      <span className="text-xs text-gray-600 dark:text-gray-400">No Memory</span>
     </div>
     <div className="flex items-center gap-1">
       <div className="w-3 h-3 rounded bg-green-500" />
-      <span className="text-xs text-gray-600">With KG</span>
+      <span className="text-xs text-gray-600 dark:text-gray-400">With KG</span>
     </div>
   </div>
 );
@@ -128,7 +128,7 @@ export const ComparisonChart = forwardRef<HTMLDivElement, ComparisonChartProps>(
     if (!hasData) {
       return (
         <Card ref={ref} className={className} {...props}>
-          <div className="text-center py-8 text-gray-500">
+          <div className="text-center py-8 text-gray-500 dark:text-gray-400">
             <p className="text-sm">No data available</p>
           </div>
         </Card>
@@ -162,9 +162,15 @@ export const ComparisonChart = forwardRef<HTMLDivElement, ComparisonChartProps>(
     // Core metrics data
     const coreMetrics: BarData[] = [
       {
-        label: 'Accuracy',
+        label: 'Memory',
         noMemory: noMemoryMetrics.accuracyRate,
         withKG: withKGMetrics.accuracyRate,
+        maxValue: 1,
+      },
+      {
+        label: 'Quality',
+        noMemory: noMemoryMetrics.responseQuality / 10,
+        withKG: withKGMetrics.responseQuality / 10,
         maxValue: 1,
       },
       {
@@ -174,7 +180,7 @@ export const ComparisonChart = forwardRef<HTMLDivElement, ComparisonChartProps>(
         maxValue: 1,
       },
       {
-        label: 'Completeness',
+        label: 'Complete',
         noMemory: noMemoryMetrics.averageCompleteness / 10,
         withKG: withKGMetrics.averageCompleteness / 10,
         maxValue: 1,

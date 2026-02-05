@@ -234,7 +234,7 @@ export const ConfigPanel = forwardRef<HTMLDivElement, ConfigPanelProps>(
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                   />
                 </svg>
-                <span className="text-gray-600">Loading configuration...</span>
+                <span className="text-gray-600 dark:text-gray-300">Loading configuration...</span>
               </div>
             </CardContent>
           </Card>
@@ -342,7 +342,7 @@ export const ConfigPanel = forwardRef<HTMLDivElement, ConfigPanelProps>(
 
         {/* Error Message */}
         {error && (
-          <div className="p-4 rounded-md bg-red-50 text-red-700">
+          <div className="p-4 rounded-md bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300">
             <p className="font-medium">Error</p>
             <p className="text-sm mt-1">{error}</p>
           </div>
@@ -350,7 +350,7 @@ export const ConfigPanel = forwardRef<HTMLDivElement, ConfigPanelProps>(
 
         {/* Success Message */}
         {successMessage && (
-          <div className="p-4 rounded-md bg-green-50 text-green-700">
+          <div className="p-4 rounded-md bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300">
             <p className="text-sm">{successMessage}</p>
           </div>
         )}

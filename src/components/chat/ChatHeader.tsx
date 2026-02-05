@@ -45,19 +45,19 @@ export const ChatHeader = forwardRef<HTMLDivElement, ChatHeaderProps>(
     return (
       <div
         ref={ref}
-        className={`flex items-center justify-between px-4 py-3 border-b border-gray-200 bg-gray-50 ${className}`}
+        className={`flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 ${className}`}
         {...props}
       >
         <div className="flex items-center gap-3">
           <span className="text-lg">{config.icon}</span>
           <div>
-            <h3 className="font-semibold text-gray-900">{title}</h3>
+            <h3 className="font-semibold text-gray-900 dark:text-white">{title}</h3>
             <div className="flex items-center gap-2 mt-0.5">
               <Badge variant={config.variant} size="sm">
                 {config.label}
               </Badge>
               {modelProvider && modelName && (
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-gray-500 dark:text-gray-400">
                   {modelProvider}: {modelName}
                 </span>
               )}
@@ -68,14 +68,14 @@ export const ChatHeader = forwardRef<HTMLDivElement, ChatHeaderProps>(
         <div className="flex items-center gap-3">
           {tokensUsed !== undefined && (
             <div className="text-right">
-              <span className="text-xs text-gray-500">Tokens</span>
-              <p className="text-sm font-mono font-medium text-gray-700">
+              <span className="text-xs text-gray-500 dark:text-gray-400">Tokens</span>
+              <p className="text-sm font-mono font-medium text-gray-700 dark:text-gray-200">
                 {tokensUsed.toLocaleString()}
               </p>
             </div>
           )}
           <div
-            className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'}`}
+            className={`w-2.5 h-2.5 rounded-full ${isConnected ? 'bg-green-500' : 'bg-red-500'} ring-2 ring-white dark:ring-gray-800`}
             title={isConnected ? 'Connected' : 'Disconnected'}
           />
         </div>

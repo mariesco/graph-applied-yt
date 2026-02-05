@@ -47,19 +47,19 @@ const MetricRow = ({
   const diffPercent = noMemoryValue !== 0 ? ((diff / noMemoryValue) * 100).toFixed(1) : 'N/A';
 
   return (
-    <div className="flex items-center py-2 border-b border-gray-100 last:border-0">
-      <span className="flex-1 text-sm text-gray-600">{label}</span>
+    <div className="flex items-center py-2 border-b border-gray-100 dark:border-gray-700 last:border-0">
+      <span className="flex-1 text-sm text-gray-600 dark:text-gray-400">{label}</span>
       <div className="flex items-center gap-4">
-        <span className="w-20 text-sm text-right text-red-600 font-medium">
+        <span className="w-20 text-sm text-right text-red-600 dark:text-red-400 font-medium">
           {formatValue(noMemoryValue, format)}
         </span>
-        <span className="w-20 text-sm text-right text-green-600 font-medium">
+        <span className="w-20 text-sm text-right text-green-600 dark:text-green-400 font-medium">
           {formatValue(withKGValue, format)}
         </span>
         {showDifference && (
           <span
             className={`w-16 text-xs text-right ${
-              isKGBetter ? 'text-green-600' : diff === 0 ? 'text-gray-400' : 'text-red-600'
+              isKGBetter ? 'text-green-600 dark:text-green-400' : diff === 0 ? 'text-gray-400 dark:text-gray-500' : 'text-red-600 dark:text-red-400'
             }`}
           >
             {diff > 0 ? '+' : ''}
@@ -72,9 +72,9 @@ const MetricRow = ({
 };
 
 const EmptyState = () => (
-  <div className="text-center py-8 text-gray-500">
+  <div className="text-center py-8 text-gray-500 dark:text-gray-400">
     <svg
-      className="w-12 h-12 mx-auto mb-3 text-gray-300"
+      className="w-12 h-12 mx-auto mb-3 text-gray-300 dark:text-gray-600"
       fill="none"
       stroke="currentColor"
       viewBox="0 0 24 24"
@@ -87,7 +87,7 @@ const EmptyState = () => (
       />
     </svg>
     <p className="text-sm">No evaluation data available</p>
-    <p className="text-xs mt-1">Run an evaluation to see comparison metrics</p>
+    <p className="text-xs mt-1 text-gray-400 dark:text-gray-500">Run an evaluation to see comparison metrics</p>
   </div>
 );
 
@@ -105,9 +105,16 @@ export const MetricsComparison = forwardRef<HTMLDivElement, MetricsComparisonPro
 
     const metrics = [
       {
-        label: 'Accuracy Rate',
+        label: 'Memory Recall Rate',
         noMemory: noMemoryMetrics.accuracyRate,
         withKG: withKGMetrics.accuracyRate,
+        format: 'percentage' as const,
+        higherIsBetter: true,
+      },
+      {
+        label: 'Response Quality',
+        noMemory: noMemoryMetrics.responseQuality / 10, // Convert 0-10 to 0-1 for percentage display
+        withKG: withKGMetrics.responseQuality / 10,
         format: 'percentage' as const,
         higherIsBetter: true,
       },
@@ -170,7 +177,7 @@ export const MetricsComparison = forwardRef<HTMLDivElement, MetricsComparisonPro
               <Badge variant="error" size="sm">
                 No Memory
               </Badge>
-              <span className="text-sm text-gray-500">vs</span>
+              <span className="text-sm text-gray-500 dark:text-gray-400">vs</span>
               <Badge variant="success" size="sm">
                 With KG
               </Badge>
@@ -178,16 +185,16 @@ export const MetricsComparison = forwardRef<HTMLDivElement, MetricsComparisonPro
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="text-center">
-              <div className="text-2xl font-bold text-red-600">
+              <div className="text-2xl font-bold text-red-600 dark:text-red-400">
                 {(noMemoryMetrics.accuracyRate * 100).toFixed(0)}%
               </div>
-              <div className="text-xs text-gray-500">Accuracy</div>
+              <div className="text-xs text-gray-500 dark:text-gray-400">Accuracy</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-green-600 dark:text-green-400">
                 {(withKGMetrics.accuracyRate * 100).toFixed(0)}%
               </div>
-              <div className="text-xs text-gray-500">Accuracy</div>
+              <div className="text-xs text-gray-500 dark:text-gray-400">Accuracy</div>
             </div>
           </div>
         </Card>
@@ -203,7 +210,7 @@ export const MetricsComparison = forwardRef<HTMLDivElement, MetricsComparisonPro
               <Badge variant="error" size="sm">
                 No Memory
               </Badge>
-              <span className="text-gray-400">vs</span>
+              <span className="text-gray-400 dark:text-gray-500">vs</span>
               <Badge variant="success" size="sm">
                 With KG
               </Badge>
@@ -212,13 +219,13 @@ export const MetricsComparison = forwardRef<HTMLDivElement, MetricsComparisonPro
         </CardHeader>
         <CardContent className="px-4 pb-4">
           {/* Header row */}
-          <div className="flex items-center py-2 border-b-2 border-gray-200 mb-2">
-            <span className="flex-1 text-xs font-medium text-gray-500 uppercase">Metric</span>
+          <div className="flex items-center py-2 border-b-2 border-gray-200 dark:border-gray-600 mb-2">
+            <span className="flex-1 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">Metric</span>
             <div className="flex items-center gap-4">
-              <span className="w-20 text-xs font-medium text-gray-500 uppercase text-right">No Memory</span>
-              <span className="w-20 text-xs font-medium text-gray-500 uppercase text-right">With KG</span>
+              <span className="w-20 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase text-right">No Memory</span>
+              <span className="w-20 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase text-right">With KG</span>
               {showDifference && (
-                <span className="w-16 text-xs font-medium text-gray-500 uppercase text-right">Diff</span>
+                <span className="w-16 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase text-right">Diff</span>
               )}
             </div>
           </div>

@@ -65,6 +65,7 @@ export interface UseEvaluationActions {
   ) => Promise<string | null>;
   fetchRun: (runId: string, includeResults?: boolean) => Promise<void>;
   fetchRuns: (options?: { datasetId?: string; status?: EvaluationRun['status']; limit?: number }) => Promise<void>;
+  deleteRun: (runId: string) => Promise<boolean>;
   clearCurrentRun: () => void;
   clearError: () => void;
 }
@@ -205,14 +206,17 @@ export function useEvaluation(options: UseEvaluationOptions = {}): UseEvaluation
           withKGSessionId: run.sessions?.withKG,
           noMemoryMetrics: run.noMemoryMetrics
             ? {
-                totalQuestions: 0, // Will be populated from results
+                totalQuestions: run.totalQuestions ?? 0,
                 correctAnswers: 0,
                 accuracyRate: run.noMemoryMetrics.accuracy / 100,
                 averagePrecision: run.noMemoryMetrics.avgPrecision ?? 0,
                 averageCompleteness: run.noMemoryMetrics.avgCompleteness ?? 0,
                 averageRelevance: run.noMemoryMetrics.avgRelevance ?? 0,
                 averageHallucination: run.noMemoryMetrics.avgHallucination ?? 0,
-                hallucinationRate: run.noMemoryMetrics.hallucinationRate ?? 0,
+                hallucinationRate: (run.noMemoryMetrics.hallucinationRate ?? 0) / 100,
+                responseQuality: ((run.noMemoryMetrics.avgPrecision ?? 0) +
+                                  (run.noMemoryMetrics.avgCompleteness ?? 0) +
+                                  (run.noMemoryMetrics.avgRelevance ?? 0)) / 3,
                 totalTokensUsed: run.noMemoryMetrics.totalTokens ?? 0,
                 averageLatencyMs: run.noMemoryMetrics.avgLatencyMs ?? 0,
                 byCategory: {},
@@ -221,14 +225,17 @@ export function useEvaluation(options: UseEvaluationOptions = {}): UseEvaluation
             : undefined,
           withKGMetrics: run.withKGMetrics
             ? {
-                totalQuestions: 0,
+                totalQuestions: run.totalQuestions ?? 0,
                 correctAnswers: 0,
                 accuracyRate: run.withKGMetrics.accuracy / 100,
                 averagePrecision: run.withKGMetrics.avgPrecision ?? 0,
                 averageCompleteness: run.withKGMetrics.avgCompleteness ?? 0,
                 averageRelevance: run.withKGMetrics.avgRelevance ?? 0,
                 averageHallucination: run.withKGMetrics.avgHallucination ?? 0,
-                hallucinationRate: run.withKGMetrics.hallucinationRate ?? 0,
+                hallucinationRate: (run.withKGMetrics.hallucinationRate ?? 0) / 100,
+                responseQuality: ((run.withKGMetrics.avgPrecision ?? 0) +
+                                  (run.withKGMetrics.avgCompleteness ?? 0) +
+                                  (run.withKGMetrics.avgRelevance ?? 0)) / 3,
                 totalTokensUsed: run.withKGMetrics.totalTokens ?? 0,
                 averageLatencyMs: run.withKGMetrics.avgLatencyMs ?? 0,
                 byCategory: {},
@@ -268,51 +275,28 @@ export function useEvaluation(options: UseEvaluationOptions = {}): UseEvaluation
           const resultsData = await resultsResponse.json();
 
           if (mountedRef.current && resultsResponse.ok && resultsData.success) {
-            // Update metrics with detailed category/difficulty breakdowns
-            if (resultsData.data.noMemoryMetrics && evaluationRun.noMemoryMetrics) {
-              evaluationRun.noMemoryMetrics = {
-                ...evaluationRun.noMemoryMetrics,
-                totalQuestions: resultsData.data.noMemoryMetrics.totalQuestions,
-                correctAnswers: resultsData.data.noMemoryMetrics.correctAnswers,
-                byCategory: resultsData.data.byCategory?.noMemory ?? {},
-                byDifficulty: resultsData.data.byDifficulty?.noMemory ?? {},
-              };
-            }
+            // Set individual results first, then calculate breakdowns
+            const noMemResults: EvaluationResult[] = [];
+            const kgResults: EvaluationResult[] = [];
 
-            if (resultsData.data.withKGMetrics && evaluationRun.withKGMetrics) {
-              evaluationRun.withKGMetrics = {
-                ...evaluationRun.withKGMetrics,
-                totalQuestions: resultsData.data.withKGMetrics.totalQuestions,
-                correctAnswers: resultsData.data.withKGMetrics.correctAnswers,
-                byCategory: resultsData.data.byCategory?.withKG ?? {},
-                byDifficulty: resultsData.data.byDifficulty?.withKG ?? {},
-              };
-            }
-
-            setCurrentRun({ ...evaluationRun });
-
-            // Set individual results
             if (resultsData.data.results) {
-              const noMemResults: EvaluationResult[] = [];
-              const kgResults: EvaluationResult[] = [];
-
               for (const result of resultsData.data.results) {
                 const evalResult: EvaluationResult = {
                   id: result.id,
-                  runId: result.runId,
+                  runId: result.runId ?? runId,
                   questionId: result.questionId,
                   question: result.question,
                   expectedAnswer: result.expectedAnswer,
                   agentAnswer: result.agentAnswer,
                   scores: {
-                    precision: result.precisionScore ?? 0,
-                    completeness: result.completenessScore ?? 0,
-                    relevance: result.relevanceScore ?? 0,
-                    hallucination: result.hallucinationScore ?? 0,
-                    total: result.totalScore ?? 0,
+                    precision: result.scores?.precision ?? 0,
+                    completeness: result.scores?.completeness ?? 0,
+                    relevance: result.scores?.relevance ?? 0,
+                    hallucination: result.scores?.hallucination ?? 0,
+                    total: result.scores?.total ?? 0,
                   },
                   isCorrect: result.isCorrect ?? false,
-                  explanation: result.judgeExplanation ?? '',
+                  explanation: result.explanation ?? '',
                   category: result.category,
                   difficulty: result.difficulty,
                   tokensUsed: result.tokensUsed ?? 0,
@@ -329,6 +313,81 @@ export function useEvaluation(options: UseEvaluationOptions = {}): UseEvaluation
               setNoMemoryResults(noMemResults);
               setWithKGResults(kgResults);
             }
+
+            // Calculate category breakdowns from results
+            const calculateBreakdowns = (results: EvaluationResult[]) => {
+              const byCategory: Record<string, { total: number; correct: number; accuracy: number; avgScore: number }> = {};
+              const byDifficulty: Record<string, { total: number; correct: number; accuracy: number; avgScore: number }> = {};
+
+              for (const r of results) {
+                // By category
+                if (r.category) {
+                  if (!byCategory[r.category]) {
+                    byCategory[r.category] = { total: 0, correct: 0, accuracy: 0, avgScore: 0 };
+                  }
+                  byCategory[r.category].total++;
+                  if (r.isCorrect) byCategory[r.category].correct++;
+                  byCategory[r.category].avgScore += r.scores.total;
+                }
+                // By difficulty
+                if (r.difficulty) {
+                  if (!byDifficulty[r.difficulty]) {
+                    byDifficulty[r.difficulty] = { total: 0, correct: 0, accuracy: 0, avgScore: 0 };
+                  }
+                  byDifficulty[r.difficulty].total++;
+                  if (r.isCorrect) byDifficulty[r.difficulty].correct++;
+                  byDifficulty[r.difficulty].avgScore += r.scores.total;
+                }
+              }
+
+              // Calculate averages
+              for (const cat of Object.values(byCategory)) {
+                cat.accuracy = cat.total > 0 ? cat.correct / cat.total : 0;
+                cat.avgScore = cat.total > 0 ? cat.avgScore / cat.total : 0;
+              }
+              for (const diff of Object.values(byDifficulty)) {
+                diff.accuracy = diff.total > 0 ? diff.correct / diff.total : 0;
+                diff.avgScore = diff.total > 0 ? diff.avgScore / diff.total : 0;
+              }
+
+              return { byCategory, byDifficulty };
+            };
+
+            const noMemBreakdowns = calculateBreakdowns(noMemResults);
+            const kgBreakdowns = calculateBreakdowns(kgResults);
+
+            // Calculate response quality from results
+            const calcResponseQuality = (results: EvaluationResult[]) => {
+              if (results.length === 0) return 0;
+              const totalQuality = results.reduce((sum, r) =>
+                sum + (r.scores.precision + r.scores.completeness + r.scores.relevance) / 3, 0);
+              return totalQuality / results.length;
+            };
+
+            // Update metrics with breakdowns and response quality
+            if (evaluationRun.noMemoryMetrics) {
+              evaluationRun.noMemoryMetrics = {
+                ...evaluationRun.noMemoryMetrics,
+                totalQuestions: noMemResults.length,
+                correctAnswers: noMemResults.filter(r => r.isCorrect).length,
+                responseQuality: calcResponseQuality(noMemResults),
+                byCategory: noMemBreakdowns.byCategory,
+                byDifficulty: noMemBreakdowns.byDifficulty,
+              };
+            }
+
+            if (evaluationRun.withKGMetrics) {
+              evaluationRun.withKGMetrics = {
+                ...evaluationRun.withKGMetrics,
+                totalQuestions: kgResults.length,
+                correctAnswers: kgResults.filter(r => r.isCorrect).length,
+                responseQuality: calcResponseQuality(kgResults),
+                byCategory: kgBreakdowns.byCategory,
+                byDifficulty: kgBreakdowns.byDifficulty,
+              };
+            }
+
+            setCurrentRun({ ...evaluationRun });
           }
         }
 
@@ -399,6 +458,40 @@ export function useEvaluation(options: UseEvaluationOptions = {}): UseEvaluation
     setError(null);
   }, []);
 
+  /**
+   * Delete an evaluation run
+   */
+  const deleteRun = useCallback(
+    async (runId: string): Promise<boolean> => {
+      try {
+        const response = await fetch(`/api/evaluation/run?runId=${runId}`, {
+          method: 'DELETE',
+        });
+        const data = await response.json();
+
+        if (!mountedRef.current) return false;
+
+        if (response.ok && data.success) {
+          // Remove from runs list
+          setRuns((prev) => prev.filter((r) => r.id !== runId));
+          // Clear current run if it's the deleted one
+          if (currentRun?.id === runId) {
+            clearCurrentRun();
+          }
+          return true;
+        } else {
+          setError(data.error || 'Failed to delete run');
+          return false;
+        }
+      } catch (err) {
+        if (!mountedRef.current) return false;
+        setError(err instanceof Error ? err.message : 'Failed to delete run');
+        return false;
+      }
+    },
+    [currentRun?.id, clearCurrentRun]
+  );
+
   return {
     // State
     currentRun,
@@ -415,6 +508,7 @@ export function useEvaluation(options: UseEvaluationOptions = {}): UseEvaluation
     startRun,
     fetchRun,
     fetchRuns,
+    deleteRun,
     clearCurrentRun,
     clearError,
   };

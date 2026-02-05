@@ -4,9 +4,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import type { ApiResponse, AIProvider, ProviderConfig } from '@/lib/types';
-import { getAllConfigs, checkOllamaHealth, validateProviderConfig } from '@/lib/ai';
-import { getEnv, getFeatureFlags, getAppConfig } from '@/lib/config';
-import { debugLog } from '@/lib/config';
+import { checkOllamaHealth, validateProviderConfig } from '@/lib/ai';
+import {
+  getEnv,
+  getFeatureFlags,
+  getAppConfig,
+  debugLog,
+  setRuntimeOverrides,
+  getRuntimeOverrides,
+  clearRuntimeOverrides,
+  getRuntimeAllConfigs,
+} from '@/lib/config';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,26 +54,15 @@ interface ConfigResponse {
 // Note: Runtime config updates are limited to safe options
 const updateConfigSchema = z.object({
   // AI provider can be changed at runtime
-  chatProvider: z.enum(['openai', 'anthropic', 'google', 'groq', 'ollama']).optional(),
+  chatProvider: z.enum(['openai', 'anthropic', 'google', 'groq', 'ollama', 'fireworks']).optional(),
   chatModel: z.string().optional(),
-  extractionProvider: z.enum(['openai', 'anthropic', 'google', 'groq', 'ollama']).optional(),
+  extractionProvider: z.enum(['openai', 'anthropic', 'google', 'groq', 'ollama', 'fireworks']).optional(),
   extractionModel: z.string().optional(),
-  evalProvider: z.enum(['openai', 'anthropic', 'google', 'groq', 'ollama']).optional(),
+  evalProvider: z.enum(['openai', 'anthropic', 'google', 'groq', 'ollama', 'fireworks']).optional(),
   evalModel: z.string().optional(),
 });
 
 export type UpdateConfigRequest = z.infer<typeof updateConfigSchema>;
-
-// In-memory runtime config overrides
-// These persist until server restart
-let runtimeConfigOverrides: Partial<{
-  chatProvider: AIProvider;
-  chatModel: string;
-  extractionProvider: AIProvider;
-  extractionModel: string;
-  evalProvider: AIProvider;
-  evalModel: string;
-}> = {};
 
 /**
  * GET /api/config
@@ -91,28 +88,9 @@ export async function GET(
     const env = getEnv();
     const featureFlags = getFeatureFlags();
     const appConfig = getAppConfig();
-    const aiProviders = getAllConfigs();
+    const aiProviders = getRuntimeAllConfigs();
     const validation = validateProviderConfig();
-
-    // Apply runtime overrides if any
-    if (runtimeConfigOverrides.chatProvider) {
-      aiProviders.chat.provider = runtimeConfigOverrides.chatProvider;
-    }
-    if (runtimeConfigOverrides.chatModel) {
-      aiProviders.chat.model = runtimeConfigOverrides.chatModel;
-    }
-    if (runtimeConfigOverrides.extractionProvider) {
-      aiProviders.extraction.provider = runtimeConfigOverrides.extractionProvider;
-    }
-    if (runtimeConfigOverrides.extractionModel) {
-      aiProviders.extraction.model = runtimeConfigOverrides.extractionModel;
-    }
-    if (runtimeConfigOverrides.evalProvider) {
-      aiProviders.evaluation.provider = runtimeConfigOverrides.evalProvider;
-    }
-    if (runtimeConfigOverrides.evalModel) {
-      aiProviders.evaluation.model = runtimeConfigOverrides.evalModel;
-    }
+    const runtimeConfigOverrides = getRuntimeOverrides();
 
     const response: ConfigResponse = {
       aiProviders,
@@ -203,54 +181,38 @@ export async function PUT(
     const updates = validation.data;
     const updated: string[] = [];
 
-    // Apply updates to runtime overrides
+    // Build overrides object
+    const overrides: Record<string, string> = {};
     if (updates.chatProvider !== undefined) {
-      runtimeConfigOverrides.chatProvider = updates.chatProvider;
+      overrides.chatProvider = updates.chatProvider;
       updated.push('chatProvider');
     }
     if (updates.chatModel !== undefined) {
-      runtimeConfigOverrides.chatModel = updates.chatModel;
+      overrides.chatModel = updates.chatModel;
       updated.push('chatModel');
     }
     if (updates.extractionProvider !== undefined) {
-      runtimeConfigOverrides.extractionProvider = updates.extractionProvider;
+      overrides.extractionProvider = updates.extractionProvider;
       updated.push('extractionProvider');
     }
     if (updates.extractionModel !== undefined) {
-      runtimeConfigOverrides.extractionModel = updates.extractionModel;
+      overrides.extractionModel = updates.extractionModel;
       updated.push('extractionModel');
     }
     if (updates.evalProvider !== undefined) {
-      runtimeConfigOverrides.evalProvider = updates.evalProvider;
+      overrides.evalProvider = updates.evalProvider;
       updated.push('evalProvider');
     }
     if (updates.evalModel !== undefined) {
-      runtimeConfigOverrides.evalModel = updates.evalModel;
+      overrides.evalModel = updates.evalModel;
       updated.push('evalModel');
     }
 
-    // Get updated config
-    const aiProviders = getAllConfigs();
+    // Apply overrides using the shared module
+    setRuntimeOverrides(overrides);
 
-    // Apply runtime overrides
-    if (runtimeConfigOverrides.chatProvider) {
-      aiProviders.chat.provider = runtimeConfigOverrides.chatProvider;
-    }
-    if (runtimeConfigOverrides.chatModel) {
-      aiProviders.chat.model = runtimeConfigOverrides.chatModel;
-    }
-    if (runtimeConfigOverrides.extractionProvider) {
-      aiProviders.extraction.provider = runtimeConfigOverrides.extractionProvider;
-    }
-    if (runtimeConfigOverrides.extractionModel) {
-      aiProviders.extraction.model = runtimeConfigOverrides.extractionModel;
-    }
-    if (runtimeConfigOverrides.evalProvider) {
-      aiProviders.evaluation.provider = runtimeConfigOverrides.evalProvider;
-    }
-    if (runtimeConfigOverrides.evalModel) {
-      aiProviders.evaluation.model = runtimeConfigOverrides.evalModel;
-    }
+    // Get updated config with overrides applied
+    const aiProviders = getRuntimeAllConfigs();
 
     debugLog('general', 'Config PUT completed', { updated });
 
@@ -287,10 +249,10 @@ export async function DELETE(): Promise<NextResponse<ApiResponse<{ reset: boolea
   debugLog('general', 'Config DELETE requested (reset)');
 
   // Clear all runtime overrides
-  runtimeConfigOverrides = {};
+  clearRuntimeOverrides();
 
-  // Get default config
-  const aiProviders = getAllConfigs();
+  // Get default config (no overrides)
+  const aiProviders = getRuntimeAllConfigs();
 
   debugLog('general', 'Config reset completed');
 

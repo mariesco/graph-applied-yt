@@ -50,6 +50,9 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(
       );
     }
 
+    // Check if we have streaming content for a NEW message (no streamingMessageId)
+    const isStreamingNewMessage = streamingContent && !streamingMessageId;
+
     return (
       <div
         ref={ref}
@@ -68,6 +71,22 @@ export const MessageList = forwardRef<HTMLDivElement, MessageListProps>(
             />
           );
         })}
+        {/* Show streaming content as a temporary assistant message */}
+        {isStreamingNewMessage && (
+          <Message
+            key="streaming-message"
+            message={{
+              id: 'streaming',
+              sessionId: messages[0]?.sessionId ?? '',
+              role: 'assistant',
+              content: streamingContent,
+              createdAt: new Date(),
+            }}
+            showMetadata={false}
+            isStreaming={true}
+            streamingContent={streamingContent}
+          />
+        )}
         <div ref={bottomRef} />
       </div>
     );

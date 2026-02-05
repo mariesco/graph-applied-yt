@@ -43,9 +43,9 @@ const DIFFICULTY_LABELS: Record<QuestionDifficulty, string> = {
 };
 
 const DIFFICULTY_COLORS: Record<QuestionDifficulty, string> = {
-  easy: 'bg-green-100 text-green-800',
-  medium: 'bg-yellow-100 text-yellow-800',
-  hard: 'bg-red-100 text-red-800',
+  easy: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+  medium: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400',
+  hard: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
 };
 
 interface RowData {
@@ -60,7 +60,7 @@ interface RowData {
 }
 
 const EmptyState = () => (
-  <div className="text-center py-8 text-gray-500">
+  <div className="text-center py-8 text-gray-500 dark:text-gray-400">
     <p className="text-sm">No breakdown data available</p>
   </div>
 );

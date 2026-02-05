@@ -20,6 +20,7 @@ const PROVIDER_OPTIONS: SelectOption[] = [
   { value: 'anthropic', label: 'Anthropic' },
   { value: 'google', label: 'Google AI' },
   { value: 'groq', label: 'Groq' },
+  { value: 'fireworks', label: 'Fireworks' },
 ];
 
 const PROVIDER_DESCRIPTIONS: Record<AIProvider, string> = {
@@ -28,6 +29,7 @@ const PROVIDER_DESCRIPTIONS: Record<AIProvider, string> = {
   anthropic: 'Claude models. Requires API key.',
   google: 'Gemini models. Requires API key.',
   groq: 'Fast inference with open models. Requires API key.',
+  fireworks: 'Fireworks models. Requires API key.',
 };
 
 export const ProviderSelector = forwardRef<HTMLDivElement, ProviderSelectorProps>(
@@ -52,10 +54,10 @@ export const ProviderSelector = forwardRef<HTMLDivElement, ProviderSelectorProps
     return (
       <div ref={ref} className={`space-y-1 ${className}`} {...props}>
         {label && (
-          <label className="block text-sm font-medium text-gray-700">{label}</label>
+          <label className="block text-sm font-medium text-gray-700 dark:text-gray-200">{label}</label>
         )}
         {description && (
-          <p className="text-sm text-gray-500">{description}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{description}</p>
         )}
         <Select
           options={PROVIDER_OPTIONS}
@@ -65,7 +67,7 @@ export const ProviderSelector = forwardRef<HTMLDivElement, ProviderSelectorProps
           size={size}
         />
         {showDescription && (
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
             {PROVIDER_DESCRIPTIONS[value]}
           </p>
         )}

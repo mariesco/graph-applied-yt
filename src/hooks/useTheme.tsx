@@ -43,12 +43,26 @@ export interface ThemeProviderProps {
   storageKey?: string;
 }
 
+function getInitialTheme(defaultTheme: Theme): Theme {
+  if (typeof window === 'undefined') return defaultTheme;
+  return getStoredTheme() || defaultTheme;
+}
+
+function getInitialResolvedTheme(theme: Theme): ResolvedTheme {
+  if (theme === 'system') {
+    return typeof window !== 'undefined' ? getSystemTheme() : 'light';
+  }
+  return theme;
+}
+
 export function ThemeProvider({
   children,
   defaultTheme = 'system',
 }: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<Theme>(defaultTheme);
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
+  const [theme, setThemeState] = useState<Theme>(() => getInitialTheme(defaultTheme));
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
+    getInitialResolvedTheme(getInitialTheme(defaultTheme))
+  );
   const [mounted, setMounted] = useState(false);
 
   // Resolve the actual theme based on user preference or system
@@ -82,16 +96,12 @@ export function ThemeProvider({
     setTheme(resolvedTheme === 'light' ? 'dark' : 'light');
   }, [resolvedTheme, setTheme]);
 
-  // Initialize theme on mount
+  // Apply theme on mount - setMounted is intentional for hydration
   useEffect(() => {
-    const stored = getStoredTheme();
-    const initial = stored || defaultTheme;
-    setThemeState(initial);
-    const resolved = resolveTheme(initial);
-    setResolvedTheme(resolved);
-    applyTheme(resolved);
+    applyTheme(resolvedTheme);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
-  }, [defaultTheme, resolveTheme, applyTheme]);
+  }, [applyTheme, resolvedTheme]);
 
   // Listen for system theme changes when using 'system' preference
   useEffect(() => {

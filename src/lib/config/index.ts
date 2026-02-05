@@ -30,3 +30,15 @@ export {
   isValidationMode,
   type DebugCategory,
 } from './env';
+
+// Runtime configuration (with overrides)
+export {
+  setRuntimeOverrides,
+  getRuntimeOverrides,
+  clearRuntimeOverrides,
+  getRuntimeChatConfig,
+  getRuntimeExtractionConfig,
+  getRuntimeEvalConfig,
+  getRuntimeAllConfigs,
+  hasRuntimeOverrides,
+} from './runtime';

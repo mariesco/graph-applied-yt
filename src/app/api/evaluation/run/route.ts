@@ -13,11 +13,11 @@ const runEvaluationSchema = z.object({
   datasetId: z.string().min(1, 'Dataset ID is required'),
   name: z.string().optional(),
   chatProvider: z
-    .enum(['openai', 'anthropic', 'google', 'groq', 'ollama'] as const)
+    .enum(['openai', 'anthropic', 'google', 'groq', 'ollama', 'fireworks'] as const)
     .optional(),
   chatModel: z.string().optional(),
   evalProvider: z
-    .enum(['openai', 'anthropic', 'google', 'groq', 'ollama'] as const)
+    .enum(['openai', 'anthropic', 'google', 'groq', 'ollama', 'fireworks'] as const)
     .optional(),
   evalModel: z.string().optional(),
   resetGraph: z.boolean().default(true),
@@ -214,6 +214,14 @@ export async function GET(request: Request): Promise<Response> {
         );
       }
 
+      // Get total questions count from results
+      const { getEvaluationsByRun } = await import('@/lib/db/queries/evaluations');
+      const evaluations = await getEvaluationsByRun(runId);
+      // Count unique questions (divide by 2 since both agents answer each question)
+      const totalQuestions = evaluations.length > 0
+        ? Math.ceil(evaluations.length / 2)
+        : 0;
+
       return NextResponse.json({
         success: true,
         data: {
@@ -221,6 +229,7 @@ export async function GET(request: Request): Promise<Response> {
             id: run.id,
             name: run.name,
             datasetId: run.datasetId,
+            totalQuestions,
             config: {
               chatProvider: run.chatProvider,
               chatModel: run.chatModel,
@@ -317,6 +326,57 @@ export async function GET(request: Request): Promise<Response> {
     });
   } catch (error) {
     console.error('Error getting evaluation runs:', error);
+    return NextResponse.json(
+      {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error occurred',
+      },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * DELETE /api/evaluation/run
+ *
+ * Deletes an evaluation run by ID.
+ * Query params:
+ * - runId: The ID of the run to delete (required)
+ */
+export async function DELETE(request: Request): Promise<Response> {
+  try {
+    const { searchParams } = new URL(request.url);
+    const runId = searchParams.get('runId');
+
+    if (!runId) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'runId query parameter is required',
+        },
+        { status: 400 }
+      );
+    }
+
+    const { deleteEvaluationRun } = await import('@/lib/db/queries/evaluations');
+    const deleted = await deleteEvaluationRun(runId);
+
+    if (!deleted) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Evaluation run not found: ${runId}`,
+        },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: { deleted: true, runId },
+    });
+  } catch (error) {
+    console.error('Error deleting evaluation run:', error);
     return NextResponse.json(
       {
         success: false,

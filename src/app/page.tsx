@@ -10,23 +10,23 @@ import type { HealthCheckResponse } from '@/lib/types';
 // Feature card data
 const features = [
   {
-    title: 'Split-View Comparison',
-    description: 'Watch two AI agents respond to the same messages side by side - one without memory, one with Knowledge Graph.',
+    title: 'Comparación Vista Dividida',
+    description: 'Observa dos agentes IA respondiendo a los mismos mensajes lado a lado - uno sin memoria, otro con Knowledge Graph.',
     icon: '⚖️',
   },
   {
-    title: 'Real-Time Graph Visualization',
-    description: 'See the Knowledge Graph grow as the agent extracts entities and relationships from conversations.',
+    title: 'Visualización del Grafo en Tiempo Real',
+    description: 'Mira cómo el Knowledge Graph crece mientras el agente extrae entidades y relaciones de las conversaciones.',
     icon: '🕸️',
   },
   {
-    title: 'Multi-Provider Support',
-    description: 'Works with Ollama (local), OpenAI, Anthropic, Google, and Groq. Test with your preferred LLM.',
+    title: 'Soporte Multi-Proveedor',
+    description: 'Funciona con Ollama (local), OpenAI, Anthropic, Google, Groq y Fireworks. Probá con tu LLM preferido.',
     icon: '🔌',
   },
   {
-    title: 'Quantitative Evaluation',
-    description: 'Run automated evaluations with LLM-as-Judge scoring for precision, completeness, and hallucination rates.',
+    title: 'Evaluación Cuantitativa',
+    description: 'Ejecutá evaluaciones automáticas con puntuación LLM-como-Juez para precisión, completitud y tasas de alucinación.',
     icon: '📊',
   },
 ];
@@ -36,28 +36,56 @@ const navLinks = [
   {
     href: '/demo',
     title: 'Demo',
-    description: 'Interactive split-view demo comparing both agents',
+    description: 'Demo interactivo comparando ambos agentes lado a lado',
     icon: '🎮',
     primary: true,
   },
   {
+    href: '/chat',
+    title: 'Chat',
+    description: 'Chateá con el agente con memoria de Knowledge Graph',
+    icon: '💬',
+    primary: false,
+  },
+  {
     href: '/evaluation',
-    title: 'Evaluation',
-    description: 'Run evaluations and view metrics comparison',
+    title: 'Evaluación',
+    description: 'Ejecutá evaluaciones y mirá la comparación de métricas',
     icon: '📈',
     primary: false,
   },
   {
     href: '/graph',
-    title: 'Graph',
-    description: 'Full-screen Knowledge Graph visualization',
+    title: 'Grafo',
+    description: 'Visualización del Knowledge Graph en pantalla completa',
     icon: '🌐',
     primary: false,
   },
   {
+    href: '/datasets',
+    title: 'Datasets',
+    description: 'Gestioná datasets de conversaciones para las demos',
+    icon: '📁',
+    primary: false,
+  },
+  {
+    href: '/demo2',
+    title: 'GraphRAG Deep Dive',
+    description: 'Guía técnica completa: arquitectura, trade-offs y mejores prácticas',
+    icon: '🎓',
+    primary: false,
+  },
+  {
+    href: '/concepts',
+    title: 'Conceptos',
+    description: 'Aprendé sobre Knowledge Graphs, memoria LLM y evaluación',
+    icon: '📚',
+    primary: false,
+  },
+  {
     href: '/settings',
-    title: 'Settings',
-    description: 'Configure AI providers and models',
+    title: 'Configuración',
+    description: 'Configurá proveedores de IA y modelos',
     icon: '⚙️',
     primary: false,
   },
@@ -67,14 +95,14 @@ type HealthStatus = 'healthy' | 'degraded' | 'unhealthy' | 'loading' | 'error';
 
 function StatusIndicator({ status }: { status: HealthStatus }) {
   const config: Record<HealthStatus, { color: string; label: string }> = {
-    healthy: { color: 'bg-green-500', label: 'All Systems Operational' },
-    degraded: { color: 'bg-yellow-500', label: 'Partially Available' },
-    unhealthy: { color: 'bg-red-500', label: 'Service Unavailable' },
-    loading: { color: 'bg-gray-400 animate-pulse', label: 'Checking...' },
-    error: { color: 'bg-gray-400', label: 'Unable to Check' },
+    healthy: { color: 'bg-green-500', label: 'Todos los Sistemas Operativos' },
+    degraded: { color: 'bg-yellow-500', label: 'Parcialmente Disponible' },
+    unhealthy: { color: 'bg-red-500', label: 'Servicio No Disponible' },
+    loading: { color: 'bg-gray-400 animate-pulse', label: 'Verificando...' },
+    error: { color: 'bg-gray-400', label: 'No se Pudo Verificar' },
   };
 
-  const { color, label } = config[status];
+  const { color, label } = config[status] || config.loading;
 
   return (
     <div className="flex items-center gap-2">
@@ -93,9 +121,13 @@ function SystemStatus() {
       try {
         const response = await fetch('/api/health');
         if (response.ok) {
-          const data = await response.json();
-          setHealth(data);
-          setStatus(data.status as HealthStatus);
+          const json = await response.json();
+          if (json.success && json.data) {
+            setHealth(json.data);
+            setStatus(json.data.status as HealthStatus);
+          } else {
+            setStatus('error');
+          }
         } else {
           setStatus('error');
         }
@@ -113,7 +145,7 @@ function SystemStatus() {
   return (
     <Card variant="bordered" className="w-full">
       <CardHeader>
-        <CardTitle className="text-lg">System Status</CardTitle>
+        <CardTitle className="text-lg">Estado del Sistema</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="space-y-3">
@@ -123,7 +155,7 @@ function SystemStatus() {
             <div className="grid grid-cols-3 gap-4 pt-2">
               <div className="flex items-center gap-2">
                 <div className={`h-2 w-2 rounded-full ${health.database ? 'bg-green-500' : 'bg-red-500'}`} />
-                <span className="text-xs text-gray-600 dark:text-gray-400">Database</span>
+                <span className="text-xs text-gray-600 dark:text-gray-400">Base de Datos</span>
               </div>
               <div className="flex items-center gap-2">
                 <div className={`h-2 w-2 rounded-full ${health.graphDatabase ? 'bg-green-500' : 'bg-red-500'}`} />
@@ -138,7 +170,7 @@ function SystemStatus() {
 
           {health?.ollamaModels && health.ollamaModels.length > 0 && (
             <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Available Models:</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Modelos Disponibles:</p>
               <div className="flex flex-wrap gap-1">
                 {health.ollamaModels.slice(0, 5).map((model) => (
                   <Badge key={model} variant="default" size="sm">
@@ -168,27 +200,27 @@ export default function HomePage() {
         <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="text-center">
             <Badge variant="info" size="lg" className="mb-4">
-              Memory Agent Comparison System
+              Sistema de Comparación de Agentes con Memoria
             </Badge>
             <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-5xl md:text-6xl">
-              <span className="block">Make Your AI Agent</span>
-              <span className="block text-blue-600 dark:text-blue-400">Remember Everything</span>
+              <span className="block">Hacé que tu Agente IA</span>
+              <span className="block text-blue-600 dark:text-blue-400">Recuerde Todo</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-gray-600 dark:text-gray-300">
-              Compare an AI agent with no memory versus one using a Knowledge Graph for persistent context.
-              See the difference in real-time and measure it with quantitative metrics.
+              Compará un agente IA sin memoria versus uno usando un Knowledge Graph para contexto persistente.
+              Mirá la diferencia en tiempo real y medila con métricas cuantitativas.
             </p>
 
             {/* Primary CTA */}
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link href="/demo">
                 <Button size="lg" className="w-full sm:w-auto px-8">
-                  Launch Demo
+                  Iniciar Demo
                 </Button>
               </Link>
               <Link href="/evaluation">
                 <Button variant="outline" size="lg" className="w-full sm:w-auto px-8">
-                  Run Evaluation
+                  Ejecutar Evaluación
                 </Button>
               </Link>
             </div>
@@ -201,7 +233,7 @@ export default function HomePage() {
         {/* Features Grid */}
         <section className="mb-16">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
-            Key Features
+            Características Principales
           </h2>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {features.map((feature) => (
@@ -225,7 +257,7 @@ export default function HomePage() {
           {/* Navigation Cards */}
           <div className="lg:col-span-2">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-              Get Started
+              Empezar
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               {navLinks.map((link) => (
@@ -245,7 +277,7 @@ export default function HomePage() {
                           <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                             {link.title}
                             {link.primary && (
-                              <Badge variant="success" size="sm">Start Here</Badge>
+                              <Badge variant="success" size="sm">Empezá Acá</Badge>
                             )}
                           </h3>
                           <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
@@ -263,7 +295,7 @@ export default function HomePage() {
           {/* System Status */}
           <div>
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-              System
+              Sistema
             </h2>
             <SystemStatus />
           </div>
@@ -272,7 +304,7 @@ export default function HomePage() {
         {/* How It Works */}
         <section className="mt-16">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-8 text-center">
-            How It Works
+            Cómo Funciona
           </h2>
           <div className="grid gap-8 md:grid-cols-3">
             <Card variant="bordered">
@@ -281,10 +313,10 @@ export default function HomePage() {
                   1
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                  Load a Dataset
+                  Cargar un Dataset
                 </h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  Select a pre-built dataset with multi-day conversations that include personal info, projects, and relationships.
+                  Seleccioná un dataset pre-construido con conversaciones de múltiples días que incluyen info personal, proyectos y relaciones.
                 </p>
               </CardContent>
             </Card>
@@ -294,10 +326,10 @@ export default function HomePage() {
                   2
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                  Run the Simulation
+                  Ejecutar la Simulación
                 </h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  Watch both agents receive the same messages. The KG agent extracts entities and builds a memory graph in real-time.
+                  Mirá cómo ambos agentes reciben los mismos mensajes. El agente KG extrae entidades y construye un grafo de memoria en tiempo real.
                 </p>
               </CardContent>
             </Card>
@@ -307,10 +339,10 @@ export default function HomePage() {
                   3
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                  Compare Results
+                  Comparar Resultados
                 </h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  Run evaluation questions and see quantitative metrics showing the memory agent&apos;s superior recall and accuracy.
+                  Ejecutá preguntas de evaluación y mirá métricas cuantitativas mostrando el recall y precisión superior del agente con memoria.
                 </p>
               </CardContent>
             </Card>
@@ -320,7 +352,7 @@ export default function HomePage() {
         {/* Tech Stack */}
         <section className="mt-16 text-center">
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-            Built With
+            Construido Con
           </h2>
           <div className="flex flex-wrap justify-center gap-3">
             {['Next.js', 'TypeScript', 'Tailwind CSS', 'PostgreSQL', 'Apache AGE', 'Vercel AI SDK', 'react-force-graph'].map((tech) => (
@@ -336,9 +368,9 @@ export default function HomePage() {
       <footer className="mt-16 border-t border-gray-200 dark:border-gray-800">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
           <div className="text-center text-sm text-gray-500 dark:text-gray-400">
-            <p>Memory Agent Comparison System</p>
+            <p>Sistema de Comparación de Agentes con Memoria</p>
             <p className="mt-1">
-              Demonstrating Knowledge Graph memory for AI agents
+              Demostrando memoria con Knowledge Graph para agentes IA
             </p>
           </div>
         </div>

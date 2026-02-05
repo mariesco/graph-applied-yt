@@ -30,14 +30,15 @@ interface RunConfigState {
   evalModel: string;
 }
 
-const AI_PROVIDERS: AIProvider[] = ['ollama', 'openai', 'anthropic', 'google', 'groq'];
+const AI_PROVIDERS: AIProvider[] = ['ollama', 'openai', 'anthropic', 'google', 'groq', 'fireworks'];
 
 const DEFAULT_MODELS: Record<AIProvider, string> = {
-  ollama: 'llama3.2:8b',
+  ollama: 'llama3.2:3b',
   openai: 'gpt-4o',
   anthropic: 'claude-sonnet-4-20250514',
-  google: 'gemini-1.5-pro',
+  google: 'gemini-2.5-flash',
   groq: 'llama-3.1-70b-versatile',
+  fireworks: 'accounts/fireworks/models/llama-v3p1-70b-instruct',
 };
 
 export default function EvaluationPage() {
@@ -53,9 +54,9 @@ export default function EvaluationPage() {
     datasetId: '',
     name: '',
     chatProvider: 'ollama',
-    chatModel: 'llama3.2:8b',
-    evalProvider: 'ollama',
-    evalModel: 'llama3.2:8b',
+    chatModel: 'llama3.2:3b',
+    evalProvider: 'google',
+    evalModel: 'gemini-2.5-flash',
   });
 
   // Evaluation hook
@@ -72,6 +73,7 @@ export default function EvaluationPage() {
     startRun,
     fetchRun,
     fetchRuns,
+    deleteRun,
     clearCurrentRun,
     clearError,
   } = useEvaluation({
@@ -131,11 +133,9 @@ export default function EvaluationPage() {
       evalModel: config.evalModel,
     };
 
-    // For now, we don't have questions (Story 5.6 will add them)
-    // The runner will work without questions (conversation-only)
-    const questions: EvaluationQuestion[] = [];
-
-    await startRun(config.datasetId, config.name || undefined, evalConfig, questions);
+    // Questions are auto-loaded by the runner from the dataset's question set
+    // Pass empty array - runner will fetch questions for the selected dataset
+    await startRun(config.datasetId, config.name || undefined, evalConfig);
   }, [config, startRun]);
 
   // Handle selecting a run from history
@@ -158,17 +158,17 @@ export default function EvaluationPage() {
   const selectedDataset = datasets.find((d) => d.id === config.datasetId);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
+      <header className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Link href="/" className="text-gray-500 hover:text-gray-700">
+            <Link href="/" className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
             </Link>
-            <h1 className="text-xl font-semibold text-gray-900">Evaluation Dashboard</h1>
+            <h1 className="text-xl font-semibold text-gray-900 dark:text-white">Evaluation Dashboard</h1>
           </div>
           <div className="flex items-center gap-3">
             <Badge
@@ -212,7 +212,7 @@ export default function EvaluationPage() {
               <CardContent className="space-y-4">
                 {/* Dataset Selection */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Dataset</label>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Dataset</label>
                   <Select
                     value={config.datasetId}
                     onChange={(e) => setConfig((prev) => ({ ...prev, datasetId: e.target.value }))}
@@ -221,7 +221,7 @@ export default function EvaluationPage() {
                     disabled={isDatasetsLoading || isRunning}
                   />
                   {selectedDataset && (
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                       {selectedDataset.totalDays} days, {selectedDataset.totalMessages} messages
                     </p>
                   )}
@@ -229,13 +229,13 @@ export default function EvaluationPage() {
 
                 {/* Run Name */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Run Name (optional)</label>
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Run Name (optional)</label>
                   <input
                     type="text"
                     value={config.name}
                     onChange={(e) => setConfig((prev) => ({ ...prev, name: e.target.value }))}
                     placeholder="Enter a name for this run"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                     disabled={isRunning}
                   />
                 </div>
@@ -243,7 +243,7 @@ export default function EvaluationPage() {
                 {/* Chat Model Config */}
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Chat Provider</label>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Chat Provider</label>
                     <Select
                       value={config.chatProvider}
                       onChange={(e) => handleProviderChange('chatProvider', e.target.value as AIProvider)}
@@ -253,12 +253,12 @@ export default function EvaluationPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Chat Model</label>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Chat Model</label>
                     <input
                       type="text"
                       value={config.chatModel}
                       onChange={(e) => setConfig((prev) => ({ ...prev, chatModel: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       disabled={isRunning}
                     />
                   </div>
@@ -267,7 +267,7 @@ export default function EvaluationPage() {
                 {/* Eval Model Config */}
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Eval Provider</label>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Eval Provider</label>
                     <Select
                       value={config.evalProvider}
                       onChange={(e) => handleProviderChange('evalProvider', e.target.value as AIProvider)}
@@ -277,12 +277,12 @@ export default function EvaluationPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Eval Model</label>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Eval Model</label>
                     <input
                       type="text"
                       value={config.evalModel}
                       onChange={(e) => setConfig((prev) => ({ ...prev, evalModel: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       disabled={isRunning}
                     />
                   </div>
@@ -302,15 +302,15 @@ export default function EvaluationPage() {
                 {isRunning && (
                   <div className="pt-2">
                     <Progress value={50} animated showLabel={false} size="sm" />
-                    <p className="text-xs text-gray-500 text-center mt-1">Processing dataset messages...</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-1">Processing dataset messages...</p>
                   </div>
                 )}
 
                 {/* Error Display */}
                 {error && (
-                  <div className="p-3 bg-red-50 border border-red-200 rounded-md">
-                    <p className="text-sm text-red-600">{error}</p>
-                    <button onClick={clearError} className="text-xs text-red-500 underline mt-1">
+                  <div className="p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-md">
+                    <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+                    <button onClick={clearError} className="text-xs text-red-500 dark:text-red-400 underline mt-1">
                       Dismiss
                     </button>
                   </div>
@@ -342,7 +342,7 @@ export default function EvaluationPage() {
               </CardHeader>
               <CardContent>
                 {runs.length === 0 ? (
-                  <p className="text-sm text-gray-500 text-center py-4">No evaluation runs yet</p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 text-center py-4">No evaluation runs yet</p>
                 ) : (
                   <div className="space-y-2 max-h-80 overflow-y-auto">
                     {runs.map((run) => (
@@ -351,6 +351,7 @@ export default function EvaluationPage() {
                         run={run}
                         isSelected={currentRun?.id === run.id}
                         onClick={() => handleSelectRun(run.id)}
+                        onDelete={() => deleteRun(run.id)}
                       />
                     ))}
                   </div>
@@ -385,7 +386,7 @@ export default function EvaluationPage() {
               <Card className="h-full min-h-[400px] flex items-center justify-center">
                 <div className="text-center">
                   <svg
-                    className="w-16 h-16 text-gray-300 mx-auto mb-4"
+                    className="w-16 h-16 text-gray-300 dark:text-gray-600 mx-auto mb-4"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -397,8 +398,8 @@ export default function EvaluationPage() {
                       d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
                     />
                   </svg>
-                  <h3 className="text-lg font-medium text-gray-700 mb-2">No Evaluation Selected</h3>
-                  <p className="text-sm text-gray-500 mb-4">
+                  <h3 className="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">No Evaluation Selected</h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
                     Start a new evaluation run or select one from history to view results.
                   </p>
                 </div>
@@ -416,10 +417,12 @@ function RunHistoryItem({
   run,
   isSelected,
   onClick,
+  onDelete,
 }: {
   run: EvaluationRunSummary;
   isSelected: boolean;
   onClick: () => void;
+  onDelete: () => void;
 }) {
   const statusColors: Record<string, 'default' | 'success' | 'warning' | 'error'> = {
     pending: 'default',
@@ -433,25 +436,48 @@ function RunHistoryItem({
     return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onDelete();
+  };
+
   return (
-    <button
+    <div
       onClick={onClick}
-      className={`w-full text-left p-3 rounded-md border transition-colors ${
-        isSelected ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-white hover:bg-gray-50'
+      className={`w-full text-left p-3 rounded-md border transition-colors cursor-pointer ${
+        isSelected
+          ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30'
+          : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700'
       }`}
     >
       <div className="flex items-center justify-between mb-1">
-        <span className="text-sm font-medium text-gray-900 truncate">
+        <span className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate flex-1">
           {run.name || `Run ${run.id.slice(0, 8)}`}
         </span>
-        <Badge variant={statusColors[run.status]} size="sm">
-          {run.status}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <Badge variant={statusColors[run.status]} size="sm">
+            {run.status}
+          </Badge>
+          <button
+            onClick={handleDelete}
+            className="p-1 text-gray-400 hover:text-red-500 dark:text-gray-500 dark:hover:text-red-400 transition-colors"
+            title="Delete run"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+              />
+            </svg>
+          </button>
+        </div>
       </div>
-      <div className="flex items-center justify-between text-xs text-gray-500">
+      <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
         <span>{run.datasetId}</span>
         <span>{formatDate(run.createdAt)}</span>
       </div>
-    </button>
+    </div>
   );
 }

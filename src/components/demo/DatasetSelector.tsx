@@ -77,7 +77,7 @@ export const DatasetSelector = forwardRef<HTMLDivElement, DatasetSelectorProps>(
             onChange={(e) => handleChange(e.target.value)}
             disabled={disabled}
             className={`
-              block w-full rounded-lg border bg-white
+              block w-full rounded-lg border bg-blue-900
               border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500
               transition-colors focus:outline-none focus:ring-offset-0
               appearance-none cursor-pointer

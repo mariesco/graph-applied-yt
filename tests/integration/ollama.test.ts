@@ -17,12 +17,12 @@ import { generateText, type LanguageModel } from 'ai';
  *
  * To run these tests:
  * 1. Start Ollama: `ollama serve`
- * 2. Pull a test model: `ollama pull llama3.2:1b` (smallest model for fast tests)
+ * 2. Pull a test model: `ollama pull llama3.2:3b` (smallest model for fast tests)
  * 3. Run: `npm test -- tests/integration/ollama.test.ts`
  */
 
 // Test model - use smallest available for fast tests
-const TEST_MODEL = process.env.OLLAMA_TEST_MODEL || 'llama3.2:1b';
+const TEST_MODEL = process.env.OLLAMA_TEST_MODEL || 'llama3.2:3b';
 const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL || 'http://localhost:11434';
 
 // Track if Ollama is available for conditional tests
@@ -116,7 +116,7 @@ describe('Ollama Integration', () => {
       expect(() => {
         createAIModel({
           provider: 'ollama',
-          model: 'llama3.2:1b',
+          model: 'llama3.2:3b',
         });
       }).not.toThrow();
     });
@@ -125,7 +125,7 @@ describe('Ollama Integration', () => {
       expect(() => {
         createAIModel({
           provider: 'ollama',
-          model: 'llama3.2:1b',
+          model: 'llama3.2:3b',
           baseUrl: 'http://custom-host:11434',
         });
       }).not.toThrow();

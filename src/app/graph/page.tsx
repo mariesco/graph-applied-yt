@@ -5,8 +5,9 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Button, Badge, Card, Dialog } from '@/components/ui';
 import { GraphStats, NodeDetails } from '@/components/graph';
+import { DatasetSelector } from '@/components/demo';
 import { useGraph } from '@/hooks';
-import type { GraphNode, NodeType } from '@/lib/types';
+import type { GraphNode, NodeType, Dataset } from '@/lib/types';
 import { NODE_COLORS } from '@/lib/types';
 
 // Dynamically import GraphVisualization with SSR disabled
@@ -147,6 +148,9 @@ export default function GraphPage() {
   const [showResetDialog, setShowResetDialog] = useState(false);
   const [enabledNodeTypes, setEnabledNodeTypes] = useState<Set<NodeType>>(new Set());
   const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
+  const [datasets, setDatasets] = useState<Dataset[]>([]);
+  const [selectedDatasetId, setSelectedDatasetId] = useState<string>('');
+  const [isDatasetsLoading, setIsDatasetsLoading] = useState(true);
 
   const {
     graph,
@@ -164,10 +168,51 @@ export default function GraphPage() {
     autoRefreshInterval: 30000, // Refresh every 30 seconds
   });
 
+  // Fetch datasets on mount
+  useEffect(() => {
+    const fetchDatasets = async () => {
+      try {
+        const response = await fetch('/api/dataset');
+        const result = await response.json();
+        if (result.success && result.data?.datasets) {
+          // Fetch full dataset details
+          const datasetsPromises = result.data.datasets.map(
+            async (d: { id: string; name: string }) => {
+              const fullResponse = await fetch(`/api/dataset/${d.id}`);
+              const fullResult = await fullResponse.json();
+              return fullResult.data?.dataset || null;
+            }
+          );
+          const fullDatasets = (await Promise.all(datasetsPromises)).filter(
+            (d: Dataset | null): d is Dataset => d !== null
+          );
+          setDatasets(fullDatasets);
+          if (fullDatasets.length > 0) {
+            setSelectedDatasetId(fullDatasets[0].id);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to fetch datasets:', error);
+      } finally {
+        setIsDatasetsLoading(false);
+      }
+    };
+
+    fetchDatasets();
+  }, []);
+
+  // Handle dataset change - just informational, shows context
+  const handleDatasetChange = useCallback((datasetId: string) => {
+    setSelectedDatasetId(datasetId);
+    // Note: The graph shows accumulated data from all sessions.
+    // Changing dataset here is just for context/reference.
+  }, []);
+
   // Initialize enabled node types when graph loads
   useEffect(() => {
     if (graph.nodes.length > 0 && enabledNodeTypes.size === 0) {
       const types = new Set<NodeType>(graph.nodes.map((n) => n.type));
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Intentional one-time initialization
       setEnabledNodeTypes(types);
     }
   }, [graph.nodes, enabledNodeTypes.size]);
@@ -267,11 +312,35 @@ export default function GraphPage() {
             <h1 className="text-lg font-semibold text-white">Knowledge Graph</h1>
             <p className="text-xs text-gray-400">
               {stats.totalNodes} nodes, {stats.totalRelations} relations
+              {stats.totalNodes > 0 && ' • Accumulated from all sessions'}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
+          {/* Dataset selector with info */}
+          {datasets.length > 0 && (
+            <div className="flex items-center gap-2">
+              <div className="w-48">
+                <DatasetSelector
+                  datasets={datasets}
+                  selectedDatasetId={selectedDatasetId}
+                  onChange={handleDatasetChange}
+                  isLoading={isDatasetsLoading}
+                  showDetails={false}
+                  size="sm"
+                />
+              </div>
+              <div className="group relative">
+                <InfoIcon className="w-4 h-4 text-gray-500 cursor-help" />
+                <div className="absolute right-0 top-6 w-64 p-2 bg-gray-700 rounded-lg text-xs text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-lg">
+                  The graph shows data from all sessions. Select a dataset to work with in the Demo page, then view results here.
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="flex items-center gap-2">
           {/* Last updated indicator */}
           {lastFetchedAt && (
             <span className="text-xs text-gray-500 hidden sm:inline">
@@ -321,6 +390,7 @@ export default function GraphPage() {
           >
             <ExpandIcon className="w-4 h-4" />
           </Button>
+          </div>
         </div>
       </header>
 
@@ -433,10 +503,10 @@ export default function GraphPage() {
         size="sm"
       >
         <div className="space-y-4">
-          <p className="text-gray-600">
+          <p className="text-gray-600 dark:text-gray-300">
             Are you sure you want to reset the Knowledge Graph? This will permanently delete all nodes and relationships.
           </p>
-          <p className="text-sm text-amber-600 bg-amber-50 p-3 rounded-lg">
+          <p className="text-sm text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/30 p-3 rounded-lg">
             This action cannot be undone.
           </p>
           <div className="flex justify-end gap-3">

@@ -37,7 +37,7 @@ const Divider = ({ position, onMouseDown, visible }: DividerProps) => {
   return (
     <div
       className={`
-        w-1 bg-gray-200 hover:bg-blue-400 cursor-col-resize
+        w-1 bg-gray-200 dark:bg-gray-700 hover:bg-blue-400 cursor-col-resize
         transition-colors duration-150 flex-shrink-0
         relative group
       `}
@@ -154,11 +154,11 @@ export const SplitView = forwardRef<HTMLDivElement, SplitViewProps>(
           style={{ width: `${leftWidth}%` }}
         >
           {leftTitle && (
-            <div className="px-3 py-2 text-sm font-medium text-gray-600 bg-gray-50 border-b border-gray-200 flex-shrink-0">
+            <div className="px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
               {leftTitle}
             </div>
           )}
-          <div className="flex-1 overflow-hidden">{leftPanel}</div>
+          <div className="flex-1 overflow-hidden min-h-0">{leftPanel}</div>
         </div>
 
         <Divider
@@ -173,11 +173,11 @@ export const SplitView = forwardRef<HTMLDivElement, SplitViewProps>(
           style={{ width: `${centerWidth}%` }}
         >
           {centerTitle && (
-            <div className="px-3 py-2 text-sm font-medium text-gray-600 bg-gray-50 border-b border-gray-200 flex-shrink-0">
+            <div className="px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
               {centerTitle}
             </div>
           )}
-          <div className="flex-1 overflow-hidden">{centerPanel}</div>
+          <div className="flex-1 overflow-hidden min-h-0">{centerPanel}</div>
         </div>
 
         <Divider
@@ -192,11 +192,11 @@ export const SplitView = forwardRef<HTMLDivElement, SplitViewProps>(
           style={{ width: `${rightWidth}%` }}
         >
           {rightTitle && (
-            <div className="px-3 py-2 text-sm font-medium text-gray-600 bg-gray-50 border-b border-gray-200 flex-shrink-0">
+            <div className="px-3 py-2 text-sm font-medium text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
               {rightTitle}
             </div>
           )}
-          <div className="flex-1 overflow-hidden">{rightPanel}</div>
+          <div className="flex-1 overflow-hidden min-h-0">{rightPanel}</div>
         </div>
       </div>
     );

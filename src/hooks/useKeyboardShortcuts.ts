@@ -284,6 +284,7 @@ export function useKeyboardShortcuts(
 
   // ==================== Return ====================
 
+  /* eslint-disable react-hooks/refs -- Refs are intentionally accessed to avoid re-renders */
   return {
     shortcuts: shortcutsRef.current,
     isEnabled: enabledRef.current,
@@ -293,6 +294,7 @@ export function useKeyboardShortcuts(
     addShortcut,
     removeShortcut,
   };
+  /* eslint-enable react-hooks/refs */
 }
 
 // ==================== Convenience Hook ====================

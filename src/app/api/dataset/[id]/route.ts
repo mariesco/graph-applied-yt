@@ -3,7 +3,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { getDatasetById, getDatasetDay, getAllDatasetMessages } from '@/data/datasets';
+import { getDatasetById, getDatasetDay, getAllDatasetMessages, removeCustomDataset, isCustomDataset } from '@/data/datasets';
 import type { ApiResponse, Dataset, DatasetDay, DatasetMessage } from '@/lib/types';
 import { debugLog } from '@/lib/config';
 
@@ -136,6 +136,64 @@ export async function GET(
     });
   } catch (error) {
     console.error('Get dataset error:', error);
+
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+
+    return NextResponse.json(
+      {
+        success: false,
+        error: errorMessage,
+      },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * DELETE /api/dataset/[id]
+ *
+ * Deletes a custom dataset. Built-in datasets cannot be deleted.
+ */
+export async function DELETE(
+  _request: NextRequest,
+  context: RouteContext
+): Promise<NextResponse<ApiResponse<{ deleted: boolean }>>> {
+  try {
+    const { id } = await context.params;
+
+    debugLog('dataset', `Deleting dataset: ${id}`);
+
+    // Check if it's a custom dataset
+    if (!isCustomDataset(id)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Cannot delete built-in datasets',
+        },
+        { status: 403 }
+      );
+    }
+
+    const success = removeCustomDataset(id);
+
+    if (!success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Dataset not found: ${id}`,
+        },
+        { status: 404 }
+      );
+    }
+
+    debugLog('dataset', `Dataset deleted: ${id}`);
+
+    return NextResponse.json({
+      success: true,
+      data: { deleted: true },
+    });
+  } catch (error) {
+    console.error('Delete dataset error:', error);
 
     const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
 

@@ -27,11 +27,11 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     ref
   ) => {
     const baseStyles =
-      'block w-full rounded-lg border bg-white transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 appearance-none cursor-pointer disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500';
+      'block w-full rounded-lg border bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 appearance-none cursor-pointer disabled:cursor-not-allowed disabled:bg-gray-50 dark:disabled:bg-gray-800 disabled:text-gray-500 dark:disabled:text-gray-400';
 
     const borderStyles = error
-      ? 'border-red-300 focus:border-red-500 focus:ring-red-500'
-      : 'border-gray-300 focus:border-blue-500 focus:ring-blue-500';
+      ? 'border-red-300 focus:border-red-500 focus:ring-red-500 dark:border-red-600'
+      : 'border-gray-300 dark:border-gray-600 focus:border-blue-500 focus:ring-blue-500';
 
     return (
       <div className="relative">
@@ -54,7 +54,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         </select>
         <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
           <svg
-            className="h-5 w-5 text-gray-400"
+            className="h-5 w-5 text-gray-400 dark:text-gray-300"
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 20 20"
             fill="currentColor"

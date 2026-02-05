@@ -5,7 +5,9 @@ import { createOpenAI } from '@ai-sdk/openai';
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createGroq } from '@ai-sdk/groq';
-import { createOllama } from 'ollama-ai-provider';
+import { createFireworks } from '@ai-sdk/fireworks';
+// Note: Using OpenAI-compatible API for Ollama instead of ollama-ai-provider
+// due to compatibility issues with AI SDK v6
 import type { AIConfig, AIProvider, ProviderConfig } from '@/lib/types';
 import {
   getChatConfig as getConfigChatConfig,
@@ -21,6 +23,7 @@ let openaiInstance: ReturnType<typeof createOpenAI> | null = null;
 let anthropicInstance: ReturnType<typeof createAnthropic> | null = null;
 let googleInstance: ReturnType<typeof createGoogleGenerativeAI> | null = null;
 let groqInstance: ReturnType<typeof createGroq> | null = null;
+let fireworksInstance: ReturnType<typeof createFireworks> | null = null;
 
 function getOpenAIProvider() {
   if (!openaiInstance) {
@@ -66,6 +69,17 @@ function getGroqProvider() {
   return groqInstance;
 }
 
+function getFireworksProvider() {
+  if (!fireworksInstance) {
+    const apiKey = process.env.FIREWORKS_API_KEY;
+    if (!apiKey) {
+      throw new Error('FIREWORKS_API_KEY is required for Fireworks provider');
+    }
+    fireworksInstance = createFireworks({ apiKey });
+  }
+  return fireworksInstance;
+}
+
 // ============ Model Factory ============
 
 /**
@@ -109,9 +123,19 @@ export function createAIModel(config: AIConfig) {
       return groq(model);
     }
 
+    case 'fireworks': {
+      const fireworks = getFireworksProvider();
+      return fireworks(model);
+    }
+
     case 'ollama': {
+      // Use OpenAI-compatible API with Ollama's base URL
+      // Ollama supports OpenAI API format at /v1 endpoint
       const ollamaBaseUrl = baseUrl || process.env.OLLAMA_BASE_URL || 'http://localhost:11434';
-      const ollamaProvider = createOllama({ baseURL: ollamaBaseUrl });
+      const ollamaProvider = createOpenAI({
+        baseURL: `${ollamaBaseUrl}/v1`,
+        apiKey: 'ollama', // Ollama doesn't require an API key but the SDK requires a non-empty string
+      });
       return ollamaProvider(model);
     }
 
@@ -359,6 +383,11 @@ export function validateProviderConfig(): {
         // No API key needed, but warn if URL isn't set
         if (!env.OLLAMA_BASE_URL) {
           warnings.push('OLLAMA_BASE_URL not set, using default http://localhost:11434');
+        }
+        break;
+      case 'fireworks':
+        if (!env.FIREWORKS_API_KEY) {
+          errors.push('FIREWORKS_API_KEY is required when using Fireworks provider');
         }
         break;
     }

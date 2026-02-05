@@ -22,6 +22,8 @@ import type {
  */
 export interface EvaluationResultItem {
   id: string;
+  runId: string;
+  sessionId: string;
   questionId: string;
   question: string;
   expectedAnswer: string;
@@ -328,6 +330,8 @@ export async function GET(
 
       response.results = evaluations.map((e) => ({
         id: e.id,
+        runId: e.runId,
+        sessionId: e.sessionId,
         questionId: e.questionId,
         question: e.question,
         expectedAnswer: e.expectedAnswer,

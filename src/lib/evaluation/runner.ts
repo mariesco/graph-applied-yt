@@ -2,7 +2,7 @@
 // Evaluation runner for comparing both agents
 
 import { generateNoMemoryResponse, generateWithKGResponse } from '@/lib/ai/chat';
-import { getChatConfig, getEvalConfig } from '@/lib/ai/provider';
+import { getRuntimeChatConfig, getRuntimeEvalConfig } from '@/lib/config/runtime';
 import { createSession } from '@/lib/db/queries/sessions';
 import {
   createEvaluationRun,
@@ -13,6 +13,7 @@ import {
 } from '@/lib/db/queries/evaluations';
 import { getContextAsText, getGraphStats, resetGraph } from '@/lib/graph/queries';
 import { getAllDatasetMessages, getDatasetById } from '@/data/datasets';
+import { getQuestionsForDataset } from '@/data/questions';
 import { extractAndInsertEntities } from '@/lib/ai/extraction';
 import { batchEvaluate, calculateAggregateMetrics, type JudgeResult } from './judge';
 import { debugLog } from '@/lib/config';
@@ -208,7 +209,8 @@ async function runConversationPhase(
       generateNoMemoryResponse(msg.content, chatConfig),
       (async () => {
         // For with-KG agent, first extract entities from user message
-        await extractAndInsertEntities(msg.content);
+        // Use the same config as chat for extraction
+        await extractAndInsertEntities(msg.content, chatConfig);
         const context = await getContextAsText('user', 2);
         return generateWithKGResponse(msg.content, context, chatConfig);
       })(),
@@ -234,10 +236,10 @@ export async function runEvaluation(
   const {
     datasetId,
     name,
-    chatConfig = getChatConfig(),
-    evalConfig = getEvalConfig(),
+    chatConfig = getRuntimeChatConfig(),
+    evalConfig = getRuntimeEvalConfig(),
     resetGraphBefore = true,
-    questions = [],
+    questions: providedQuestions = [],
     onProgress,
   } = options;
 
@@ -249,8 +251,13 @@ export async function runEvaluation(
     throw new Error(`Dataset not found: ${datasetId}`);
   }
 
-  // If no questions provided, we'll still run the evaluation
-  // but with empty results (questions will come from Story 5.6)
+  // Load questions: use provided questions, or fetch from dataset questions
+  const questions = providedQuestions.length > 0
+    ? providedQuestions
+    : getQuestionsForDataset(datasetId);
+
+  debugLog('evaluation', `Loaded ${questions.length} questions for dataset ${datasetId}`);
+
   const hasQuestions = questions.length > 0;
 
   // Calculate total steps

@@ -78,20 +78,20 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
           aria-modal="true"
           aria-labelledby={title ? 'dialog-title' : undefined}
           aria-describedby={description ? 'dialog-description' : undefined}
-          className={`relative z-50 w-full ${sizeStyles[size]} mx-4 bg-white rounded-lg shadow-xl transform transition-all ${className}`}
+          className={`relative z-50 w-full ${sizeStyles[size]} mx-4 bg-white dark:bg-gray-800 rounded-lg shadow-xl transform transition-all ${className}`}
           {...props}
         >
           {/* Header */}
           {(title || showCloseButton) && (
-            <div className="flex items-center justify-between p-4 border-b border-gray-200">
+            <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
               <div>
                 {title && (
-                  <h2 id="dialog-title" className="text-lg font-semibold text-gray-900">
+                  <h2 id="dialog-title" className="text-lg font-semibold text-gray-900 dark:text-gray-100">
                     {title}
                   </h2>
                 )}
                 {description && (
-                  <p id="dialog-description" className="mt-1 text-sm text-gray-500">
+                  <p id="dialog-description" className="mt-1 text-sm text-gray-500 dark:text-gray-400">
                     {description}
                   </p>
                 )}
@@ -99,7 +99,7 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
               {showCloseButton && (
                 <button
                   type="button"
-                  className="p-1 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 transition-colors"
+                  className="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                   onClick={onClose}
                   aria-label="Close dialog"
                 >
@@ -140,7 +140,7 @@ export const DialogActions = forwardRef<HTMLDivElement, DialogActionsProps>(
   ({ className = '', children, ...props }, ref) => (
     <div
       ref={ref}
-      className={`flex justify-end gap-3 p-4 border-t border-gray-200 ${className}`}
+      className={`flex justify-end gap-3 p-4 border-t border-gray-200 dark:border-gray-700 ${className}`}
       {...props}
     >
       {children}
@@ -176,7 +176,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Dialog isOpen={isOpen} onClose={onClose} title={title} size="sm">
-      <p className="text-gray-600">{message}</p>
+      <p className="text-gray-600 dark:text-gray-300">{message}</p>
       <DialogActions>
         <Button variant="outline" onClick={onClose} disabled={isLoading}>
           {cancelText}

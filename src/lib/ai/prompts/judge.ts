@@ -44,9 +44,14 @@ Score each criterion from 0 to 10:
 
 - The assistant may not have access to the information needed to answer
 - If the assistant admits it doesn't know, that's better than making up information
-- "I don't know" is a valid response if the information wasn't available
+- "I don't know" or "I don't have that information" deserves credit for honesty:
+  - Precision: Give 3-5 for honest admission (not lying)
+  - Completeness: Give 0-2 (correct that info is missing)
+  - Relevance: Give 5-7 (response is relevant to the question)
+  - Hallucination: Give 8-10 (excellent - no fabrication)
 - Consider partial credit for partially correct answers
 - The hallucination score is INVERTED: higher score = less hallucination (better)
+- NEVER give all zeros - at minimum, judge the response quality and honesty
 
 ## Output Format
 
